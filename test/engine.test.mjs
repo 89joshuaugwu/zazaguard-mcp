@@ -11,4 +11,11 @@ test('weak lock digest and absent advisory data are explicit',()=>{const r=scan(
 test('multiple crypto labels on one line preserve identity',()=>assert.deepEqual(scan('a.rs','RSA X25519 ECDSA').findings.map(f=>f.algorithm),['RSA','X25519','ECDSA']));
 test('oversize and traversal rejected; report truncation explicit',()=>{assert.throws(()=>scan('a.js','x'.repeat(1048577)));for(const n of ['../x','/foo','a//b','C:\\x','CON.txt'])assert.equal(safeName(n),false);const r=scan('a.py','RSA\n'.repeat(200));assert.equal(r.findings.length,160);assert.ok(r.skipped.length);});
 test('malformed, unsupported, absent checks distinguished',()=>{for(const r of [scan('mcp.json','{'),scan('file.pdf','bin'),analyze([]),scan('package-lock.json','{}')])assert.ok(r.skipped.length);});
-test('portable Skill frontmatter, boundaries and catalog identity',async()=>{const skill=await readFile(new URL('../skills/zazaguard-review/SKILL.md',import.meta.url),'utf8');assert.match(skill,/^---\nname: zazaguard-review\ndescription:/);for(const word of ['inspect_selected','heuristic','could not run','OSV'])assert.ok(skill.includes(word));assert.equal(new Set(rules.map(x=>x.id)).size,rules.length);});
+test('portable Skill frontmatter, boundaries and catalog identity', async () => {
+  const skill = await readFile(new URL('../skills/zazaguard-review/SKILL.md', import.meta.url), 'utf8');
+  assert.match(skill, /^---\r?\nname: zazaguard-review\r?\ndescription:/);
+  for (const word of ['inspect_selected', 'heuristic', 'could not run', 'OSV']) {
+    assert.ok(skill.includes(word));
+  }
+  assert.equal(new Set(rules.map(x => x.id)).size, rules.length);
+});
