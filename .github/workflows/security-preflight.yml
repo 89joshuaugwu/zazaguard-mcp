@@ -1,0 +1,35 @@
+name: Security preflight
+on: [pull_request, push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: {node-version: 24, package-manager-cache: false}
+      - run: bash scripts/release-preflight.sh "$RUNNER_TEMP/zazaguard-release"
+  adapters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [interop, worker]
+    defaults:
+      run:
+        working-directory: ${{ matrix.component }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: {node-version: 24, package-manager-cache: false}
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=low
+      - run: npm run check && npm exec -- wrangler deploy --dry-run --config wrangler.production.jsonc --outdir .wrangler/production-check
+        if: matrix.component == 'worker'
+        env: {WRANGLER_SEND_METRICS: "false"}
+      - run: npm test

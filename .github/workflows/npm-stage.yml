@@ -1,0 +1,44 @@
+name: Stage audited npm candidate
+on:
+  workflow_dispatch:
+    inputs:
+      expected_package_version:
+        description: "Exact reviewed package@version (not a dist-tag)"
+        required: true
+        type: string
+      security_review_complete:
+        description: "I reviewed the full audit, CI and exact release contents"
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: zazaguard-npm-stage
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main' && inputs.security_review_complete
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: {node-version: 24, registry-url: "https://registry.npmjs.org", package-manager-cache: false}
+      - name: Check intended release and npm capability
+        env:
+          EXPECTED: ${{ inputs.expected_package_version }}
+        run: |
+          node -e 'const a=require("node:assert/strict"),p=require("./package.json");a.equal(process.env.EXPECTED,p.name+"@"+p.version);a.match(p.version,/^\d+\.\d+\.\d+-rc\.\d+$/);'
+          node -e 'const a=require("node:assert/strict"),cp=require("node:child_process");const [major,minor]=cp.execFileSync("npm",["--version"],{encoding:"utf8"}).trim().split(".").map(Number);a.ok(major>11||(major===11&&minor>=15),"npm 11.15+ required");'
+      - run: bash scripts/release-preflight.sh "$RUNNER_TEMP/zazaguard-release"
+      - name: Stage exact archive (no public approval)
+        run: |
+          out="$RUNNER_TEMP/zazaguard-release"
+          tarball="$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"))[0].filename)' "$out/pack.json")"
+          npm stage publish "$out/$tarball" --access public --tag next --ignore-scripts
