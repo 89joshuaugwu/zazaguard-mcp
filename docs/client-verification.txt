@@ -1,0 +1,10 @@
+ZazaGuard 0.1.0-rc.1 local client checks — December 5, 2026
+Linux, Node 24.22.3. The candidate from zazaguard-mcp/bin/zazaguard.mjs installed the project configurations and two Skill locations in a temporary synthetic project. Each vendor CLI ran in a separate network namespace with a mounted disposable home. Only client management and discovery commands were used. No prompts or model requests were sent.
+
+Claude Code 2.1.337 (official Linux x64 native executable): Project registration appeared as “Pending approval” initially. With workspace and server approvals seeded for the synthetic project in the disposable Claude profile, “claude mcp get zazaguard” reported “Connected.” A second discovery run with a method-only stdio relay observed server/discover, tools/list and all four tool names. The client's stream-json control initialization also registered the project Skill as the zazaguard-review command. A tool invocation was not tested.
+
+Gemini CLI 0.72.0: The CLI listed the installed server as disabled in an untrusted folder. With session-scoped folder trust for the controlled fixture, “gemini mcp list” reported “Connected.” “gemini skills list” reported zazaguard-review as Enabled from .agents/skills. A second run with the relay observed legacy initialize, notifications/initialized, tools/list and all four tool names. A tool invocation was not tested.
+
+Qwen Code 0.29.4: The CLI displayed the real project registration as “Pending approval.” After “qwen mcp approve zazaguard,” “qwen mcp list” reported “Connected.” A separate relay run observed legacy initialize and notifications/initialized. That status command issued no tools/list or tools/call request. Qwen Skill discovery was not confirmed.
+
+The four tool names observed in Claude Code and Gemini CLI were explain_rule, inspect_selected, list_rules and sample_report. The relay recorded only method and tool names. Windows, macOS, remote web apps, GUI IDE sessions and model-mediated actions were outside these tests.

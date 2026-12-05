@@ -1,0 +1,32 @@
+# Connect and remove ZazaGuard
+
+Install the verified local tarball or keep the extracted source in a stable directory. Run setup in the intended project. Select explicit relative files to authorize their redacted reports for the agent. Empty selection enables public guidance. The local MCP reads its snapshot at startup; restart after changing files.
+
+| Client | Command | Destination or route |
+| --- | --- | --- |
+| Claude Code | zazaguard setup claude-code,claude-skill | .mcp.json and .claude/skills/zazaguard-review/SKILL.md |
+| Gemini CLI | zazaguard setup gemini,skill | .gemini/settings.json and .agents/skills |
+| Qwen Code | zazaguard setup qwen | .qwen/settings.json |
+| Codex CLI or IDE | zazaguard setup codex,skill | Trusted project .codex/config.toml and .agents/skills |
+| Cursor | zazaguard setup cursor | .cursor/mcp.json |
+| GitHub Copilot in VS Code | zazaguard setup vscode | .vscode/mcp.json |
+| Copilot CLI | zazaguard config copilot-cli | Merge mcpServers.zazaguard into active CLI config, typically ~/.copilot/mcp-config.json |
+| Claude Desktop | zazaguard config claude-desktop | Merge into desktop MCP config, commonly %APPDATA%/Claude/claude_desktop_config.json on Windows or ~/Library/Application Support/Claude/claude_desktop_config.json on macOS |
+| Windsurf | zazaguard config windsurf | User MCP settings, commonly ~/.codeium/windsurf/mcp_config.json in the classic client |
+| OpenCode v2 | zazaguard config opencode | Merge the command array into mcp.servers.zazaguard in the active opencode.jsonc |
+| Other stdio clients | zazaguard config generic | Copy command and args into the host’s documented format |
+| ChatGPT and Claude web | Operator’s deployed HTTPS /mcp URL | Use a custom connector in a workspace where that feature is enabled |
+
+Inspect an existing config before manual merging. Setup creates a new file only when its destination is absent. A client trust prompt is a separate user decision. For initial verification list the tools and call explain_rule with id MCP-002. A local tool invocation of inspect_selected takes no arguments. Hosted clients receive only three public-reference tools.
+
+If a trusted project entry is missing in Codex, use zazaguard config codex from the intended project and merge the resulting section into the user's ~/.codex/config.toml. Restart the client or IDE. An earlier disposable Codex CLI smoke check parsed explicit stdio config, but its mcp get command did not discover the project entry. End-user IDE behavior needs validation.
+
+For an owner-configured local advisory snapshot, the stdio executable may use this shape. Use an absolute project location and project-relative inputs.
+```sh
+zazaguard serve --root /absolute/project --osv advisories.json package-lock.json
+```
+
+For a Skill-only install use setup skill or setup claude-skill. For another compatible host import the entire skills/zazaguard-review directory according to its own documentation. A web model does not automatically gain access to a PC through either distribution.
+
+## Uninstall
+Run zazaguard uninstall CLIENT[,CLIENT] in the same project. Only managed files that still match their receipts are removed. If altered, remove just the ZazaGuard entry manually. For a manually merged config remove only the associated server object or TOML section. Remove only the ZazaGuard Skill folder if you copied it manually. After all configs are removed, run npm uninstall -g zazaguard if you installed it globally. Empty support directories may remain. For a web host, disconnect the custom connector through its own settings.

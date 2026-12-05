@@ -1,0 +1,37 @@
+{
+  "name": "zazaguard",
+  "version": "0.1.0-rc.1",
+  "license": "MIT",
+  "type": "module",
+  "author": "BuildWithZaza",
+  "description": "Local-first evidence-based application security for developers and coding agents",
+  "bin": {
+    "zazaguard": "bin/zazaguard.mjs"
+  },
+  "exports": {
+    ".": "./lib/engine.mjs",
+    "./audit": "./lib/audit.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "skills",
+    "docs",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "PRIVACY.md",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/89joshuaugwu/zazaguard-mcp.git"
+  }
+}

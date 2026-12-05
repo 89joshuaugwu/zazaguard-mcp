@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.zazaguard/
+.env*
+*.tgz
+wrangler.release.jsonc

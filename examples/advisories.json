@@ -1,0 +1,1 @@
+[{"id":"TEST-TRAINING-001","schema_version":"1.6.0","modified":"2026-12-01T00:00:00Z","summary":"Fictional training advisory","affected":[{"package":{"ecosystem":"npm","name":"example-training-library"},"ranges":[{"type":"SEMVER","events":[{"introduced":"1.0.0"},{"fixed":"1.3.0"}]}]}]}]

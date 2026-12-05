@@ -1,0 +1,11 @@
+{
+ "$schema":"node_modules/wrangler/config-schema.json",
+ "name":"zazaguard-mcp",
+ "main":"index.mjs",
+ "compatibility_date":"2026-12-01",
+ "workers_dev":false,
+ "preview_urls":false,
+ "observability":{"enabled":false},
+ "vars":{"PUBLIC_MCP":"off","MCP_ORIGIN":""},
+ "ratelimits":[{"name":"RATE_LIMITER","namespace_id":"260501","simple":{"limit":60,"period":60}}]
+}

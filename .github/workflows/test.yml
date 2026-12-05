@@ -1,0 +1,29 @@
+name: Toolkit checks
+on: [push, pull_request, workflow_dispatch]
+permissions: {contents: read}
+jobs:
+  core:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-latest, windows-latest, macos-latest], node: [22, 24]}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: {node-version: "${{ matrix.node }}", package-manager-cache: false}
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm pack --dry-run --ignore-scripts
+  adapters:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: {node-version: 24, package-manager-cache: false}
+      - run: npm ci --ignore-scripts && npm test
+        working-directory: interop
+      - run: npm ci --ignore-scripts && npm run check && npm test
+        working-directory: worker
+        env: {WRANGLER_SEND_METRICS: "false"}

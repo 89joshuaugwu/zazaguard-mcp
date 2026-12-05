@@ -1,0 +1,22 @@
+# Release notes
+
+## 0.1.0-rc.1 · December 5, 2026
+
+First local source release candidate for ZazaGuard by BuildWithZaza. Versioned source, packaged distribution and a separate static website are prepared for owner review.
+
+### Delivered
+- Reusable deterministic engine with 14 evidence-oriented rules across six areas. Confirmed, heuristic and incomplete checks are reported separately.
+- Local filesystem selection, CLI, interactive project installer, conflict-safe uninstall, configuration fragments for additional clients and a portable Agent Skill.
+- npm lockfile integrity and offline OSV record matching. Optional live OSV query previews eligible public metadata and requires explicit authorization.
+- Local stdio MCP with immutable startup selection; optional hosted Streamable HTTP Worker with public-only guidance and fixtures. Separate GitHub, Cloudflare and Vercel configurations.
+- Original transparent shield logo, responsive marketing website with a regenerated hero illustration, self-contained phone preview and field guide.
+
+### Verification
+The restored code passed 55 core tests on Linux using both Node 22.23.5 and 24.22.3. Two independent MCP SDK 1.32.2 client tests listed tools and invoked them over stdio and loopback HTTP. Wrangler 4.171.0 produced a dry-run Worker bundle. A native workerd test called a modern tool with the rate-limit binding and checked rejection of an unexpected origin.
+
+Claude Code 2.1.337 and Gemini CLI 0.72.0 connected, listed all four local tools and discovered the Skill. Qwen Code 0.29.4 connected and completed its legacy handshake. These vendor checks ran in isolated Linux profiles on synthetic inputs, without model prompts. No vendor-generated tool invocation is claimed. See docs/client-verification.txt.
+
+The production Next.js export built. Chromium checks passed at 320, 390, 768 and 1440 px, including navigation, example switching, rule disclosures and same-origin requests. The separate self-contained preview also passed offline navigation checks. npm audit reported zero known advisories for the website, Worker tooling and interop lockfiles on the check date. A live OSV lookup for one public npm package completed. These checks do not establish a security certification.
+
+### Open gates
+Windows and macOS native runs, Cursor/Windsurf/desktop IDE checks, hosted ChatGPT and Claude acceptance, actual public endpoint activation, release-name/trademark clearance, npm publisher verification and production deployment remain open. GitHub's configured test matrix has its own run status. The package never claims deployed quantum resistance.

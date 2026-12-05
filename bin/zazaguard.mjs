@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+import {realpath} from 'node:fs/promises';
+import {createInterface} from 'node:readline/promises';
+import {rules,sample,kindOf} from '../lib/engine.mjs';
+import {readSelected,reportSelection} from '../lib/files.mjs';
+import {audit} from '../lib/audit.mjs';
+import {lookup} from '../lib/online.mjs';
+import {clients,manual,config,manage} from '../lib/install.mjs';
+import {serve} from '../lib/stdio.mjs';
+const print=v=>process.stdout.write((typeof v==='string'?v:JSON.stringify(v,null,2))+'\n');
+const help=[
+ 'ZazaGuard by BuildWithZaza | 0.1.0-rc.1','',
+ 'scan FILE ...                         Review selected project files',
+ 'audit LOCKFILE OSV.json                Compare a lockfile with supplied OSV records offline',
+ 'audit-online LOCKFILE [--allow-package-metadata]   Preview or authorize public OSV queries',
+ 'sample mcp|privacy|quantum             Run an embedded fixture',
+ 'rules | doctor | --version',
+ 'setup [CLIENT[,CLIENT]...] [FILE ...]  Install client entries or Skills in this project',
+ 'uninstall [CLIENT[,CLIENT]...]         Remove only unchanged, managed entries',
+ 'config CLIENT [FILE ...]               Print a configuration fragment',
+ 'serve [--root PROJECT] [--osv ADVISORIES.json] [FILE ...]    Start local stdio MCP',
+ 'Project clients: '+Object.keys(clients).join(', '),
+ 'Additional manual configurations: '+manual.join(', ')
+].join('\n');
+function json(s){try{return JSON.parse(s);}catch{throw new Error('Invalid input JSON.');}}
+async function install(cmd,args,root){
+ let [list,...names]=args;
+ if(list===undefined){
+  if(!process.stdin.isTTY)throw new Error('Choose a client or use an interactive terminal.');
+  const ui=createInterface({input:process.stdin,output:process.stderr});
+  try{
+   process.stderr.write('Project: '+root+'\n'+Object.keys(clients).join(', ')+'\n');
+   list=await ui.question('Select one or more clients, separated by commas: ');
+   if(cmd==='setup'&&list.split(',').some(c=>!c.trim().endsWith('skill'))){const s=(await ui.question('Optional selected files, comma-separated (blank for guidance only): ')).trim();names=s?s.split(',').map(v=>v.trim()):[];}
+  }finally{ui.close();}
+ }
+ const targets=[...new Set(list.split(',').map(x=>x.trim()))];
+ if(!targets.every(t=>Object.hasOwn(clients,t)))throw new Error('Unknown client. Run --help for client IDs.');
+ if(cmd==='uninstall'&&names.length)throw new Error('Uninstall takes only client IDs.');
+ if(names.length&&(await readSelected(root,names)).skipped.length)throw new Error('A selected file is unavailable.');
+ for(const target of targets){try{print(await manage(cmd,target,root,names));}catch(e){process.stderr.write(target+': '+(e.code?'Configuration operation failed.':e.message)+'\n');process.exitCode=2;}}
+}
+async function main([cmd='help',...args]){
+ const root=await realpath('.');
+ if(['help','--help','-h'].includes(cmd))return print(help);
+ if(cmd==='--version')return print('0.1.0-rc.1');
+ if(cmd==='doctor'&&!args.length){const ok=sample('mcp').findings[0]?.id==='MCP-002';print({engine:ok?'pass':'failed',node:process.version,network:'unused',clientConnections:'not tested'});if(!ok)process.exitCode=1;return;}
+ if(cmd==='sample'&&args.length===1)return print(sample(args[0]));
+ if(cmd==='rules'&&!args.length)return print(rules);
+ if(cmd==='scan'&&args.length){const r=reportSelection(await readSelected(root,args));print(r);if(!r.coverage.length)process.exitCode=2;return;}
+ if(cmd==='audit'&&args.length===2 || cmd==='audit-online'&&(args.length===1||args.length===2&&args[1]==='--allow-package-metadata')){
+  if(kindOf(args[0])!=='lock'||cmd==='audit'&&!args[1].endsWith('.json'))throw new Error('Select an npm lockfile and a valid advisory input.');
+  const s=await readSelected(root,cmd==='audit'?args:[args[0]]);if(s.skipped.length){print({findings:[],skipped:s.skipped});process.exitCode=2;return;}
+  const lock=json(s.files[0].text);
+  if(cmd==='audit')return print(audit(lock,json(s.files[1].text)));
+  const result=await lookup(lock,args.length===2);print(result);if(result.mode==='online'&&!result.checked)process.exitCode=2;return;
+ }
+ if(cmd==='serve'){
+  let project=root,osv;
+  if(args[0]==='--root'){args.shift();project=args.shift();if(!project)throw new Error('Missing project root.');}
+  if(args[0]==='--osv'){args.shift();osv=args.shift();if(!osv?.endsWith('.json'))throw new Error('Select an OSV JSON file.');}
+  const selection=await readSelected(project,args),r=reportSelection(selection);
+  if(osv){
+   const data=await readSelected(project,[osv]);r.skipped.push(...data.skipped);r.dependencyAudits=[];
+   const locks=selection.files.filter(f=>kindOf(f.name)==='lock');
+   if(!locks.length)r.skipped.push({file:osv,reason:'No readable lockfile selected.'});
+   if(data.files.length)for(const f of locks)try{
+    r.dependencyAudits.push({file:f.name,...audit(json(f.text),json(data.files[0].text))});
+    r.skipped=r.skipped.filter(x=>x.file!==f.name||!x.reason.startsWith('Advisory matching requires'));
+   }catch{r.skipped.push({file:f.name,reason:'Unsupported or invalid advisory data or lockfile.'});}
+  }
+  return serve(r);
+ }
+ if(cmd==='config'&&args.length){const [client,...names]=args;return print(await config(client,root,names));}
+ if(['setup','uninstall'].includes(cmd))return install(cmd,args,root);
+ throw new Error('Unknown command or invalid arguments. Run --help.');
+}
+main(process.argv.slice(2)).catch(e=>{process.stderr.write('ZazaGuard: '+(e.code?'Local operation failed. Review paths and permissions.':e.message)+'\n');process.exitCode=2;});

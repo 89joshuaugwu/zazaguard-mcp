@@ -1,0 +1,11 @@
+{
+  "name": "zazaguard-interop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test sdk.test.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

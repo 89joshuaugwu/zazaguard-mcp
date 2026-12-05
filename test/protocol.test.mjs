@@ -1,0 +1,13 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {dispatch,CURRENT,versionKey} from '../lib/protocol.mjs';import worker from '../worker/index.mjs';
+const q=(method,params={})=>({jsonrpc:'2.0',id:1,method,params});
+const meta={[versionKey]:CURRENT,'io.modelcontextprotocol/clientCapabilities':{}};
+const origin='https://guard.example',env={MCP_ORIGIN:origin,PUBLIC_MCP:'on',RATE_LIMITER:{limit:async()=>({success:true})}};
+const headers={Accept:'text/event-stream, application/json','Content-Type':'application/json'};
+const post=(body,h={},e=env)=>worker.fetch(new Request(origin+'/mcp',{method:'POST',headers:{...headers,...h},body:JSON.stringify(body)}),e);
+test('modern discover and legacy initialize',()=>{assert.equal(dispatch(q('server/discover',{_meta:meta})).result.resultType,'complete');assert.equal(dispatch(q('initialize',{protocolVersion:'2025-06-18',clientInfo:{},capabilities:{}})).result.protocolVersion,'2025-06-18');});
+test('capability separation',()=>{assert.equal(dispatch(q('tools/list'),{}).result.tools.length,4);assert.equal(dispatch(q('tools/list')).result.tools.length,3);assert.ok(dispatch(q('tools/call',{name:'inspect_selected'})).error);});
+test('unrecognized metadata and unsupported tool arguments rejected',()=>{for(const m of [null,[],q('server/discover'),q('tools/list',{_meta:{[versionKey]:'bad'}}),q('tools/call',{name:'sample_report',arguments:{example:'__proto__'}}),q('tools/call',{name:'list_rules',arguments:{path:'/etc'}})])assert.ok(dispatch(m).error);});
+test('modern header mirrors must agree',async()=>{const body=q('tools/call',{_meta:meta,name:'sample_report',arguments:{example:'mcp'}});const h={'mcp-method':'tools/call','mcp-name':'sample_report','mcp-protocol-version':CURRENT};assert.match(JSON.stringify(await (await post(body,h)).json()),/MCP-002/);assert.equal((await post(body,{...h,'mcp-name':'other'})).status,400);assert.equal((await post(body)).status,400);});
+test('disabled Worker, origins, missing limiter and quota',async()=>{for(const [h,e,n] of [[{Origin:'https://else.example'},env,403],[{},{...env,PUBLIC_MCP:'off'},404],[{},{...env,RATE_LIMITER:null},503],[{},{...env,RATE_LIMITER:{limit:async()=>({success:false})}},429]])assert.equal((await post(q('tools/list'),h,e)).status,n);});
+test('bounded bodies, media types and absent GET',async()=>{assert.equal((await post({payload:'x'.repeat(17000)})).status,413);assert.equal((await post({}, {Accept:'text/plain'})).status,406);assert.equal((await post({},{'Content-Type':'text/plain'})).status,415);assert.equal((await worker.fetch(new Request(origin+'/mcp'),env)).status,405);assert.equal((await post({jsonrpc:'2.0',method:'notifications/initialized'})).status,202);});

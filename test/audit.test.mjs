@@ -1,0 +1,13 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {audit} from '../lib/audit.mjs';import {lookup} from '../lib/online.mjs';
+const lock=(version='1.0.0')=>({lockfileVersion:3,packages:{'node_modules/demo':{version,resolved:'https://registry.npmjs.org/demo/-/demo-'+version+'.tgz'}}});
+const rec=(events)=>({id:'TEST-1',affected:[{package:{ecosystem:'npm',name:'demo'},ranges:[{type:'SEMVER',events}]}]});
+const ranges=[{introduced:'0'},{fixed:'1.0.0'},{introduced:'2.0.0'},{last_affected:'2.1.0'}];
+for(const [v,count] of [['0.9.0',1],['1.0.0-beta.10',1],['1.0.0',0],['1.0.0+build',0],['2.0.0',1],['2.1.0',1],['2.1.1',0]])test('OSV boundary '+v,()=>assert.equal(audit(lock(v),rec(ranges)).findings.length,count));
+test('withdrawn and unknown range',()=>{assert.equal(audit(lock(),{...rec(ranges),withdrawn:'2026-01-01'}).withdrawn,1);assert.ok(audit(lock(),rec([{fixed:'1.2.0'}])).skipped.length);});
+test('explicit affected version and alias deduplication',()=>{const l=lock(),r=rec([]);r.affected[0].versions=['1.0.0'];l.packages['node_modules/alias']={name:'demo',version:'1.0.0'};assert.equal(audit(l,r).findings.length,1);});
+test('coverage for unrepresented and local packages',()=>{const l=lock();l.packages['node_modules/b']={version:'2.0.0'};l.packages['node_modules/link']={link:true};const r=audit(l,rec(ranges));assert.equal(r.withoutRecord,1);assert.equal(r.unresolved,1);assert.deepEqual(r.inventory.map(i=>i.name),['demo','b']);});
+test('malformed advisory and unsupported lock rejected',()=>{assert.throws(()=>audit({},rec(ranges)));assert.throws(()=>audit(lock(),{id:'invalid id'}));});
+test('online preview never invokes network or reveals private package names',async()=>{let calls=0;const l=lock();l.packages['node_modules/@private/secret']={version:'1.1.0'};const r=await lookup(l,false,()=>{calls++;});assert.equal(calls,0);assert.equal(r.omitted,1);assert.ok(!JSON.stringify(r).includes('secret'));});
+test('authorized lookup sends only metadata and handles pagination',async()=>{const r=await lookup(lock(),true,async(url,opts)=>{assert.equal(url,'https://api.osv.dev/v1/querybatch');assert.equal(opts.redirect,'error');assert.deepEqual(JSON.parse(opts.body).queries,[{package:{ecosystem:'npm',name:'demo'},version:'1.0.0'}]);return Response.json({results:[{vulns:[{id:'TEST-1'}],next_page_token:'hidden'}]});});assert.equal(r.checked,1);assert.equal(r.findings.length,1);assert.ok(r.skipped.length);});
+test('errors or oversized response produce incomplete coverage',async()=>{for(const mock of [async()=>{throw Error();},async()=>Response.json({results:[]}),async()=>new Response('x'.repeat(1048577))]){const r=await lookup(lock(),true,mock);assert.equal(r.checked,0);assert.ok(r.skipped.length);}});
