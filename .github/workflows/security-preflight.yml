@@ -12,6 +12,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with: {node-version: 24, package-manager-cache: false}
       - run: bash scripts/release-preflight.sh "$RUNNER_TEMP/zazaguard-release"
+      - name: Retain reviewed package and metadata
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: candidate-package
+          path: ${{ runner.temp }}/zazaguard-release/
+          retention-days: 7
+          if-no-files-found: error
   adapters:
     runs-on: ubuntu-latest
     timeout-minutes: 15

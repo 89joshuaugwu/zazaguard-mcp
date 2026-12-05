@@ -1,0 +1,101 @@
+name: Independent security audit
+on:
+  push:
+    branches: [main, 'security/rc1-hardening']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Gitleaks v8.30.1 (verified download, redacted reports)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tool="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 -o "$tool" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $tool" | sha256sum -c -
+          tar -xzf "$tool" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+          git rev-list --all --count
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner --no-color --log-opts="--all" --exit-code 3 --report-format json --report-path "$RUNNER_TEMP/gitleaks.json" . > "$RUNNER_TEMP/gitleaks.log" 2>&1 || rc=$?
+          rc=${rc:-0}
+          if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then echo "Scanner execution failed (exit $rc)."; exit "$rc"; fi
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"))||[]; console.log(JSON.stringify({scanner:"gitleaks",count:r.length,findings:r.map(f=>({rule:f.RuleID,file:f.File,line:f.StartLine,commit:f.Commit}))},null,2));' "$RUNNER_TEMP/gitleaks.json"
+          exit "$rc"
+  npm-advisories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [".","interop","worker"]
+    defaults:
+      run:
+        working-directory: ${{ matrix.component }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: {node-version: 24, package-manager-cache: false}
+      - run: node --version && npm --version
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm audit --audit-level=low
+      - name: Record SBOM package count
+        run: |
+          npm sbom --sbom-format cyclonedx > "$RUNNER_TEMP/sbom.json"
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));console.log("SBOM components:",r.components?.length??0)' "$RUNNER_TEMP/sbom.json"
+      - name: Retain SBOM for review
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: sbom-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/sbom.json
+          retention-days: 7
+          if-no-files-found: error
+  osv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - name: OSV-Scanner v2.7.1 (verified download)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tool="$RUNNER_TEMP/osv-scanner"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 -o "$tool" https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  $tool" | sha256sum -c -
+          chmod 700 "$tool"
+          "$tool" --version
+          "$tool" scan source --lockfile=interop/package-lock.json --lockfile=worker/package-lock.json --format json > "$RUNNER_TEMP/osv.json" || rc=$?
+          rc=${rc:-0}
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));const f=(r.results||[]).flatMap(s=>(s.packages||[]).flatMap(p=>(p.vulnerabilities||[]).map(v=>({package:p.package.name,version:p.package.version,advisory:v.id,source:s.source.path}))));console.log(JSON.stringify({scanner:"osv",findings:f},null,2));' "$RUNNER_TEMP/osv.json"
+          exit "$rc"
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - name: Semgrep Community Edition (isolated runner; no metrics)
+        shell: bash
+        env:
+          SEMGREP_SEND_METRICS: "off"
+          SEMGREP_ENABLE_VERSION_CHECK: "0"
+          SEMGREP_APP_TOKEN: ""
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/semgrep-env"
+          "$RUNNER_TEMP/semgrep-env/bin/pip" install --disable-pip-version-check --no-input --quiet 'semgrep==1.188.0'
+          s="$RUNNER_TEMP/semgrep-env/bin/semgrep"
+          "$s" --version
+          "$s" scan --metrics=off --config p/security-audit --json --output "$RUNNER_TEMP/semgrep.json" --error --strict --timeout 15 . > "$RUNNER_TEMP/semgrep.log" 2>&1 || rc=$?
+          rc=${rc:-0}
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));console.log(JSON.stringify({scanner:"semgrep",scanned:r.paths?.scanned?.length,errors:r.errors?.length,findings:(r.results||[]).map(f=>({rule:f.check_id,file:f.path,line:f.start.line,severity:f.extra.severity}))},null,2));' "$RUNNER_TEMP/semgrep.json"
+          exit "$rc"

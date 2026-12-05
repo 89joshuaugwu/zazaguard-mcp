@@ -7,5 +7,6 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"
-  }
+  },
+  "version": "0.1.0-rc.1"
 }
