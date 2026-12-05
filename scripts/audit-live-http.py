@@ -23,9 +23,20 @@ def call(url, method="GET", headers=None, body=None):
     req = urllib.request.Request(url, method=method, headers=headers or {}, data=body)
     try:
         with opener.open(req, timeout=15) as r:
-            return r.status, dict((k.lower(), v) for k, v in r.headers.items()), r.read(1000000)
+            result = r.status, dict((k.lower(), v) for k, v in r.headers.items()), r.read(1000000)
     except urllib.error.HTTPError as r:
-        return r.code, dict((k.lower(), v) for k, v in r.headers.items()), r.read(1000000)
+        result = r.code, dict((k.lower(), v) for k, v in r.headers.items()), r.read(1000000)
+    status, hdr, data = result
+    if url.startswith(MCP):
+        print("HTTP:", method, status, "headers:", {k:hdr[k] for k in ["server", "content-type", "cache-control", "x-content-type-options", "cf-mitigated", "retry-after"] if k in hdr}, "body bytes:",len(data), flush=True)
+        if status >= 400:
+            try:
+                obj=json.loads(data)
+                err=obj.get("error",{})
+                if isinstance(err,dict): print("RPC error code:",err.get("code"),flush=True)
+            except (ValueError, AttributeError):
+                print("Non-JSON error response; no body logged",flush=True)
+    return result
 
 for path in ["/", "/guide/"]:
     status, h, data = call(SITE+path)
@@ -47,7 +58,13 @@ def post(obj, headers=None, suffix=""):
 def q(method, params=None):
     return {"jsonrpc":"2.0","id":1,"method":method,"params":params or {}}
 
-status,h,data = post(q("tools/list"))
+status,h,data = post(q("initialize",{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"zazaguard-production-audit","version":"1.0.0"}}))
+check("MCP legacy initialization responds", status == 200 and "result" in json.loads(data))
+negotiated=json.loads(data)["result"]["protocolVersion"]
+check("MCP legacy protocol negotiated", negotiated=="2025-11-25")
+status,h,data=post({"jsonrpc":"2.0","method":"notifications/initialized"},{"MCP-Protocol-Version":negotiated})
+check("MCP initialized notification accepted",status==202)
+status,h,data = post(q("tools/list"),{"MCP-Protocol-Version":negotiated})
 check("MCP list tools responds", status == 200)
 tools = json.loads(data)["result"]["tools"]
 check("MCP exposes only three public tools", {t["name"] for t in tools} == {"list_rules","explain_rule","sample_report"})
@@ -67,5 +84,10 @@ status,h,data = post(q("tools/list"), {"MCP-Protocol-Version":"2000-01-01"})
 check("unsupported protocol version rejected", status == 400)
 status,h,data = post(q("tools/call",{"name":"sample_report","arguments":{"example":"mcp"}}))
 check("normal example still works after negative probes", status == 200 and "MCP-002" in data.decode())
+meta={"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}
+modern_headers={"MCP-Protocol-Version":"2026-07-28","Mcp-Method":"tools/list"}
+status,h,data=post(q("tools/list",{"_meta":meta}),modern_headers)
+check("modern protocol lists three public tools",status==200 and len(json.loads(data)["result"]["tools"])==3)
+check("modern header/body mismatch rejected",post(q("tools/list",{"_meta":meta}),{**modern_headers,"Mcp-Method":"tools/call"})[0]==400)
 print("TOTAL PASSED:",passed)
 print("INFO: no rate-limit flooding or authenticated testing performed")
