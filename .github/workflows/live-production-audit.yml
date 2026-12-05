@@ -1,0 +1,14 @@
+name: Production HTTP smoke security
+on:
+  push:
+    branches: ['audit/live-production-rc1']
+permissions:
+  contents: read
+jobs:
+  live-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: python3 scripts/audit-live-http.py
