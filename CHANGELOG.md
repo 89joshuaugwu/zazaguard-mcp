@@ -4,6 +4,8 @@
 
 - Owner-opt-in local project discovery and fresh scanning through MCP and CLI; bounded batches and cross-batch correlation.
 - Separate local/hosted limits and explicit snapshot readiness; clearer selection errors and subcommand help.
+- Attribute repeated Firestore grants and correlate product fields and references across batches. Split payment amount, currency and buyer checks. Inspect grant consumption, admin configuration fallbacks and digest equality.
+- Inspect literal Codex TOML, Claude local settings and npm lockfile install markers. Add launcher diagnostics, regression benchmarks and fixture examples.
 - No change to hosted input classification or filesystem access. RC3 requires review before release.
 
 ## 0.1.0-rc.2 · December 6, 2026

@@ -228,7 +228,7 @@ test('no arbitrary source or secret literal in reports; unique catalog',()=>{
  const r=analyze([{name:'test.ts',text:'const clientSecret = "'+s+'";'}]);
  assert.ok(!JSON.stringify(r).includes(s));
  assert.equal(new Set(rules.map(x=>x.id)).size,rules.length);
- assert.equal(rules.length,51);
+ assert.equal(rules.length,55);
  assert.throws(()=>analyze([{name:'a.ts',text:''},{name:'a.ts',text:''}]));
 });
 
