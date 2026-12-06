@@ -13,6 +13,7 @@ npm audit --audit-level=low
 npm pack --ignore-scripts --json --pack-destination "$out" > "$out/pack.json"
 node scripts/verify-release-pack.mjs "$out/pack.json" "$out"
 tarball="$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"))[0].filename)' "$out/pack.json")"
+(cd "$out" && sha256sum "$tarball" > SHA256SUMS && sha256sum -c SHA256SUMS)
 # Install the exact archive, not the registry name, into a disposable directory.
 npm install --prefix "$work/install" --ignore-scripts --offline --no-audit --no-fund "$out/$tarball"
 cli="$work/install/node_modules/.bin/zazaguard"

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import {realpath} from 'node:fs/promises';
 import {createInterface} from 'node:readline/promises';
+import {projectDiagnostics} from '../lib/doctor.mjs';
 import {rules,sample,kindOf} from '../lib/engine.mjs';
-import {readSelected,reportSelection} from '../lib/files.mjs';
+import {authorizeRoot,readSelected,reportSelection} from '../lib/files.mjs';
 import {audit} from '../lib/audit.mjs';
 import {lookup} from '../lib/online.mjs';
 import {clients,manual,config,manage} from '../lib/install.mjs';
@@ -22,7 +23,9 @@ const help=[
  'inventory FILE                       Inspect supported package inventories',
  'audit-inventory FILE OSV.json        Match supplied exact advisory versions across ecosystems',
  'sample mcp|privacy|quantum|database|payment|upload             Run an embedded fixture',
- 'rules | doctor | --version',
+ 'rules | doctor [--project] | --version',
+ 'JSON is the default report format. Use --json first for explicit JSON output.',
+ 'doctor --project                     Show local launcher modes, selected counts and limits',
  'setup [--project-scan] [CLIENT[,CLIENT]...] [FILE ...]  Install entries or Skills; opt in to local project tools',
  'uninstall [CLIENT[,CLIENT]...]         Remove only unchanged, managed entries',
  'config [--project-scan] CLIENT [FILE ...]               Print a configuration fragment',
@@ -53,17 +56,20 @@ async function main([cmd='help',...args]){
  const root=await realpath('.');
  if(['help','--help','-h'].includes(cmd))return print(help);
  if(args.length===1&&['--help','-h'].includes(args[0]))return print(help);
+ if(['scan','scan-project','discover-project','doctor','audit','audit-online','inventory','audit-inventory'].includes(cmd)&&args[0]==='--json')args.shift();
  if(cmd==='discover-project'&&!args.length)return print(await discoverProject(root));
  if(cmd==='scan-project'){const md=args[0]==='--markdown';if(md)args.shift();const r=await scanProject(root,args.length?{scope:'files',files:args}:{scope:'project'});print(md?markdownReport(r):r);if(!r.coverage.length)process.exitCode=2;return;}
  if(cmd==='--version')return print('0.1.0-rc.3');
- if(cmd==='doctor'&&!args.length){const ok=sample('mcp').findings[0]?.id==='MCP-002';print({engine:ok?'pass':'failed',node:process.version,runtimeSecurity:runtimePolicy(),network:'unused',clientConnections:'not tested',projectMode:'Run discover-project for eligible files. Ask the connected client for get_capabilities and inspect_selected; doctor does not prove client connectivity.'});if(!ok)process.exitCode=1;return;}
+ if(cmd==='doctor'&&(!args.length||args.length===1&&args[0]==='--project')){const ok=sample('mcp').findings[0]?.id==='MCP-002';print({engine:ok?'pass':'failed',...(args.length?{project:await projectDiagnostics(root)}:{}),node:process.version,runtimeSecurity:runtimePolicy(),network:'unused',clientConnections:'not tested',projectMode:'Run discover-project for eligible files. Ask the connected client for get_capabilities and inspect_selected; doctor does not prove client connectivity.'});if(!ok)process.exitCode=1;return;}
  if(cmd==='sample'&&args.length===1)return print(sample(args[0]));
  if(cmd==='rules'&&!args.length)return print(rules);
  if(cmd==='scan'&&args.length){const md=args[0]==='--markdown';if(md)args.shift();if(!args.length)throw new Error('Select files.');const r=reportSelection(await readSelected(root,args));print(md?markdownReport(r):r);if(!r.coverage.length)process.exitCode=2;return;}
  if(cmd==='inventory'&&args.length===1||cmd==='audit-inventory'&&args.length===2){
   const s=await readSelected(root,args);if(s.skipped.length){print({findings:[],skipped:s.skipped});process.exitCode=2;return;}
   const i=inventoryFile(s.files[0].name,s.files[0].text);
-  return print(cmd==='inventory'?i:matchInventory(i,Array.isArray(json(s.files[1].text))?json(s.files[1].text):[json(s.files[1].text)]));
+  if(cmd==='inventory')return print(i);
+  const input=json(s.files[1].text);
+  return print(matchInventory(i,Array.isArray(input)?input:[input]));
  }
  if(cmd==='audit'&&args.length===2 || cmd==='audit-online'&&(args.length===1||args.length===2&&args[1]==='--allow-package-metadata')){
   if(kindOf(args[0])!=='lock'||cmd==='audit'&&!args[1].endsWith('.json'))throw new Error('Select an npm lockfile and a valid advisory input.');
@@ -74,12 +80,16 @@ async function main([cmd='help',...args]){
  }
  if(cmd==='serve'){
   let project=root,osv,projectScan=false;
+  const explicitRoot=args[0]==='--root';
   if(args[0]==='--root'){args.shift();project=args.shift();if(!project)throw new Error('Missing project root.');}
-  if(args[0]==='--project-scan'){args.shift();projectScan=true;}
+  if(args[0]==='--project-scan'){if(!explicitRoot)throw Error('Supply --root PROJECT before --project-scan.');args.shift();projectScan=true;}
   if(args[0]==='--osv'){args.shift();osv=args.shift();if(!osv?.endsWith('.json'))throw new Error('Select an OSV JSON file.');}
-  const selection=await readSelected(project,args),r=reportSelection(selection);
+  if(args.some(a=>a.startsWith('-')))throw Error('Unknown or misplaced serve option. Run serve --help.');
+  const authorization=await authorizeRoot(project);
+  const projectTools=projectScan?await localProject(project,authorization):null;
+  const selection=await readSelected(project,args,{authorization}),r=reportSelection(selection);
   if(osv){
-   const data=await readSelected(project,[osv]);r.skipped.push(...data.skipped);r.dependencyAudits=[];
+   const data=await readSelected(project,[osv],{authorization});r.skipped.push(...data.skipped);r.dependencyAudits=[];
    const locks=selection.files.filter(f=>['lock','inventory'].includes(kindOf(f.name)));
    if(!locks.length)r.skipped.push({file:osv,reason:'No readable lockfile selected.'});
    if(data.files.length)for(const f of locks)try{
@@ -89,7 +99,7 @@ async function main([cmd='help',...args]){
     r.skipped=r.skipped.filter(x=>x.file!==f.name||!x.reason.startsWith('Advisory matching requires'));
    }catch{r.skipped.push({file:f.name,reason:'Unsupported or invalid advisory data or lockfile.'});}
   }
-  return serve(r,process.stdin,process.stdout,projectScan?{localProject:await localProject(project)}:{});
+  return serve(r,process.stdin,process.stdout,projectScan?{localProject:projectTools}:{});
  }
  if(cmd==='config'&&args.length){const projectScan=args[0]==='--project-scan';if(projectScan)args.shift();const [client,...names]=args;return print(await config(client,root,names,{projectScan}));}
  if(['setup','uninstall'].includes(cmd))return install(cmd,args,root);
