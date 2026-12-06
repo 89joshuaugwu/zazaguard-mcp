@@ -2,31 +2,42 @@
 
 ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Version 0.1.0** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. Verify npm publication and hosted availability independently.
+**Version 0.1.0** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
 Local MCP project scans default to compact reports. Request `detail: "full"` to inspect each occurrence and per-file coverage. Compare file coverage, check coverage and evidence truncation independently. Project-wide scans omit agent configuration contents. Review the discovered explicit-only paths and obtain owner approval before selecting a configuration.
 
-## First run
+## Install or upgrade
 
-Extract the source and run the following in this toolkit directory. Commands work in ordinary shells, including Windows PowerShell. The fixture files are synthetic. The example MCP configuration is inspected as data and is never executed.
+Install the current stable release. Run the same command to upgrade, then restart connected coding clients.
 
 ```sh
-node bin/zazaguard.mjs doctor
-node bin/zazaguard.mjs sample mcp
-node bin/zazaguard.mjs scan examples/mcp.json
-node bin/zazaguard.mjs audit examples/package-lock.json examples/advisories.json
-npm test
+npm install -g zazaguard@latest --ignore-scripts
+zazaguard --version
+zazaguard doctor
+zazaguard sample mcp
 ```
 
-To install the executable from your copy, build and install the local tarball. If you received the release handoff ZIP, the tested tarball is also at the top level. Use that exact file from its directory. Do not install from an unverified registry name. Once BuildWithZaza has approved publication, verify the package identity and integrity against the reviewed release before installing `zazaguard@0.1.0`.
+For a reproducible 0.1.0 installation:
+
+```sh
+npm install -g zazaguard@0.1.0 --ignore-scripts
+```
+
+On Windows PowerShell, use `npm.cmd` and `zazaguard.cmd` if script execution policy blocks the PowerShell shims. Use a stable installation path because project launchers record the executable location.
+
+### Install from local source
+
+From the [reviewed 0.1.0 source](https://github.com/89joshuaugwu/zazaguard-mcp/tree/da5fbd545ad2f44e401416546b104c2a6a83a5b1), run:
 
 ```sh
 npm pack --ignore-scripts
-npm install --global ./zazaguard-0.1.0.tgz --ignore-scripts
+npm install -g --offline ./zazaguard-0.1.0.tgz --ignore-scripts
 zazaguard doctor
 ```
+
+## Project setup
 
 Then open a terminal **inside the application project you intend to review**. Quote names containing spaces. Use forward slashes in project-relative inputs, including on Windows.
 
@@ -38,11 +49,15 @@ zazaguard discover-project
 zazaguard scan-project
 zazaguard setup claude-code,claude-skill src/app.ts
 zazaguard config claude-desktop src/app.ts
-zazaguard uninstall claude-code,claude-skill
-npm uninstall --global zazaguard
 ```
 
-The interactive installer accepts comma-separated choices and explicitly asks whether to enable project discovery and fresh scanning. For noninteractive setup, opt in with `--project-scan` before client names. Without it the original guidance/snapshot mode remains. Claude Code requires separate project-server approval (`claude` in the project, choose Use this MCP server); Codex requires project trust. Verify `get_capabilities`, `discover_project`, then `scan_project`. If discovery reports incomplete ignore semantics, select explicit eligible paths rather than broad project scope. Project scanning is bounded (256 files, 4096 directory entries, 16 MiB input, 160 findings); inspect exclusions and skips. No source is returned by the scanner, but connected clients receive paths and findings. It uses absolute Node, executable and project paths. Keep the toolkit installation stable and machine-specific entries out of shared commits. Existing shared configuration is preserved. Print an entry with config and merge it manually. Uninstall from the original project before removing the executable.
+The interactive installer accepts comma-separated choices and explicitly asks whether to enable project discovery and fresh scanning. For noninteractive setup, opt in with `--project-scan` before client names. Without it the original guidance/snapshot mode remains. Claude Code requires separate project-server approval (`claude` in the project, choose Use this MCP server); Codex requires project trust. Verify `get_capabilities`, `discover_project`, then `scan_project`. If discovery reports incomplete ignore semantics, select explicit eligible paths rather than broad project scope. Project scanning is bounded (256 files, 4096 directory entries, 16 MiB input, 160 findings); inspect exclusions and skips. No source is returned by the scanner, but connected clients receive paths and findings. It uses absolute Node, executable and project paths. Keep the toolkit installation stable and machine-specific entries out of shared commits. Existing shared configuration is preserved. Print an entry with config and merge it manually. In each configured project, remove the clients and Skills you installed while the executable is still available. For example:
+
+```sh
+zazaguard uninstall claude-code,codex,skill,claude-skill
+```
+
+If setup preserved an existing shared config or uninstall reports edits, remove only the ZazaGuard entry manually. Keep other servers and settings. After cleaning up all projects, run `npm uninstall -g zazaguard`.
 
 ## Components
 

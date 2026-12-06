@@ -83,7 +83,7 @@ npm view zazaguard@0.1.0 dist.integrity dist.attestations contentPolicy --json
 npm dist-tag ls zazaguard
 ```
 
-Compare the registry integrity with the preflight SHA-512 SRI and confirm `latest` points to 0.1.0. Keep the website's source-install instructions until those checks succeed. See [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+Compare the registry integrity with the preflight SHA-512 SRI and confirm `latest` points to 0.1.0. Update the website’s stable install and pinned version after those checks succeed. See [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
 
 ## Remaining checks
 
