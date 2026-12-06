@@ -6,6 +6,8 @@ ZazaGuard reviews explicitly selected or owner-authorized project application fi
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
+Local MCP project scans default to compact reports. Request `detail: "full"` to inspect each occurrence and per-file coverage. Compare file coverage, check coverage and evidence truncation independently. Project-wide scans omit agent configuration contents. Review the discovered explicit-only paths and obtain owner approval before selecting a configuration.
+
 ## First run
 
 Extract the source and run the following in this toolkit directory. Commands work in ordinary shells, including Windows PowerShell. The fixture files are synthetic. The example MCP configuration is inspected as data and is never executed.

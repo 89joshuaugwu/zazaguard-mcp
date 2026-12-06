@@ -46,7 +46,7 @@ Read the full stage list and public version list. A first release can return E40
 ```sh
 test "$(git rev-parse HEAD)" = "${EXPECTED_SOURCE_COMMIT:?set the reviewed main SHA}"
 bash scripts/release-preflight.sh "$PWD/release-check"
-TARBALL="$PWD/release-check/zazaguard-0.1.0-rc.2.tgz"
+TARBALL="$PWD/release-check/zazaguard-0.1.0-rc.4.tgz"
 printf '%s  %s\n' "${EXPECTED_SHA256:?set the reviewed SHA-256}" "$TARBALL" | sha256sum -c -
 ```
 
@@ -62,7 +62,7 @@ When the package supports a trusted publisher, configure npm for GitHub owner `8
 
 ## Verify the staged bytes and approve publication
 
-Set STAGE_ID to npm’s returned ID. Review the stage details for `zazaguard@0.1.0-rc.2`, public access, tag `next`, publisher identity and any expected provenance. Download it into a fresh directory and compare with the authorized checksum.
+Set STAGE_ID to npm’s returned ID. Review the stage details for `zazaguard@0.1.0-rc.4`, public access, tag `next`, publisher identity and any expected provenance. Download it into a fresh directory and compare with the authorized checksum.
 
 ```sh
 npm stage view "${STAGE_ID:?set the actual stage ID}" --json
@@ -79,7 +79,7 @@ Only after **separate publication approval**, run the following as buildwithzaza
 
 ```sh
 npm stage approve "$STAGE_ID" --registry=https://registry.npmjs.org/
-npm view zazaguard@0.1.0-rc.2 dist.integrity dist.attestations contentPolicy --json
+npm view zazaguard@0.1.0-rc.4 dist.integrity dist.attestations contentPolicy --json
 npm dist-tag ls zazaguard
 ```
 

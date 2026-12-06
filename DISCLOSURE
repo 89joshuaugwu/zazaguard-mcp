@@ -10,6 +10,8 @@ Default analysis runs locally, in memory, without telemetry. The scanner treats 
 
 Offline dependency matching uses records supplied by the caller. The optional CLI online audit previews eligible public npm package identities and versions. Passing --allow-package-metadata authorizes sending that metadata to api.osv.dev. Use the local CLI for confidential reviews. The separate hosted MCP service accepts only authorized public or sanitized synthetic inputs. Sending material to that service transfers it to a hosting provider. Its application does not retain scan history or log request bodies. Connected agents and infrastructure providers have their own data policies.
 
+Project-wide scans omit agent configuration contents. Selecting a specific eligible configuration permits a redacted local review. On Windows and macOS, discovery uses a dedicated process running the installed Node helper to enumerate verified directories.
+
 Limits and reporting
 
 A parsed setting or advisory match establishes the reported observation. It does not establish runtime exploitability. Pattern matches need human review, and unsupported inputs or missing evidence can leave checks incomplete. Cryptographic references support migration planning and cannot establish quantum resistance. Review the evidence in context before acting. For private vulnerability reporting, follow SECURITY.md. PRIVACY.md describes the data flows in more detail.

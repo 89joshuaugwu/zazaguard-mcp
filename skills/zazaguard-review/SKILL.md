@@ -12,6 +12,8 @@ For dependency review, use zazaguard audit for npm SEMVER matching, or inventory
 
 For cryptography, identify algorithm, use, data lifetime, owner and deployed implementation. A reference is an inventory lead. It cannot prove negotiated protection or quantum resistance. Prioritize a reversible fix, seek approval for edits, and re-run the same selection afterward.
 
-For RC3 use `doctor --project` to inspect the configured local launcher and compare it with the connected client's `snapshotStatus`, `snapshotFiles` and `localProject`. Report whether evidence came from the connected MCP, a separate CLI invocation, a synthetic example, or manual review.
+Local MCP project scans default to compact reports. Request `detail: "full"` to inspect each occurrence and per-file coverage. Compare file coverage, check coverage and evidence truncation independently. Project-wide scans omit agent configuration contents. Review the discovered explicit-only paths and obtain owner approval before selecting a configuration.
+
+Use `doctor --project` to inspect the configured local launcher and compare it with the connected client's `snapshotStatus`, `snapshotFiles` and `localProject`. Report whether evidence came from the connected MCP, a separate CLI invocation, a synthetic example, or manual review.
 
 For storefronts, record each Firestore collection grant and its location. Follow DB-007 from the policy to the selected field and collection reference. Review server-side amount, currency and buyer checks individually. Inspect whether grant consumption and order creation share an atomic write. Treat helper calls, server-side configuration, deployed policies and actual asset access as separate verification questions. For Codex and Claude review parsed launcher findings and omitted configuration syntax without revealing values.

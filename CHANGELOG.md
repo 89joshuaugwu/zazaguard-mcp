@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.1.0-rc.4 (development candidate)
+
+- Group repeated product evidence by policy grant, field and assessment. Preserve distinct findings and locations.
+- Report contextual severity, omitted configurations, incomplete checks and evidence limits.
+- Verify directory identity during bounded project discovery on Linux, Windows and macOS.
+
 ## 0.1.0-rc.3 (development candidate)
 
 - Owner-opt-in local project discovery and fresh scanning through MCP and CLI; bounded batches and cross-batch correlation.
