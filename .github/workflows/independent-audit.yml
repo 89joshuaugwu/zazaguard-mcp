@@ -97,5 +97,5 @@ jobs:
           "$s" --version
           "$s" scan --metrics=off --config p/security-audit --json --output "$RUNNER_TEMP/semgrep.json" --error --strict --timeout 15 . > "$RUNNER_TEMP/semgrep.log" 2>&1 || rc=$?
           rc=${rc:-0}
-          node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));console.log(JSON.stringify({scanner:"semgrep",scanned:r.paths?.scanned?.length,errors:r.errors?.length,findings:(r.results||[]).map(f=>({rule:f.check_id,file:f.path,line:f.start.line,severity:f.extra.severity}))},null,2));' "$RUNNER_TEMP/semgrep.json"
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));console.log(JSON.stringify({scanner:"semgrep",scanned:r.paths?.scanned?.length,errors:(r.errors||[]).map(e=>({type:e.type,code:e.code,locations:(e.spans||[]).map(s=>({file:s.file,line:s.start?.line}))})),findings:(r.results||[]).map(f=>({rule:f.check_id,file:f.path,line:f.start.line,severity:f.extra.severity}))},null,2));' "$RUNNER_TEMP/semgrep.json"
           exit "$rc"

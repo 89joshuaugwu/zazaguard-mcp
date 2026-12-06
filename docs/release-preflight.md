@@ -20,15 +20,35 @@ The current installer intentionally rejects npx's transient cache paths. Install
 
 ## npm publication (owner-only)
 
-After the full audit and name/provenance verification, establish package ownership using the signed-in BuildWithZaza npm account with 2FA. For the first release, from the reviewed source checkout use Node >=22.14 and npm >=11.15:
+Use Node 24 LTS at a current security patch and npm 11.15 or newer. Obtain the exact merged source commit and reviewed SHA-256 from the release review. In a clean checkout, run the following read-only registry checks and local build. A 404 for the name does not reserve it.
 
-    npm whoami
-    npm pack --ignore-scripts
-    npm stage publish ./zazaguard-0.1.0-rc.2.tgz --access public --tag next
+```sh
+git rev-parse HEAD
+npm whoami --registry=https://registry.npmjs.org/
+npm view zazaguard name version maintainers --registry=https://registry.npmjs.org/
+bash scripts/release-preflight.sh "$PWD/release-check"
+sha256sum release-check/zazaguard-0.1.0-rc.2.tgz
+```
 
-Confirm the package version, contents and integrity before approval in npm's Staged Packages page. A new-package stage may create a public placeholder; staging itself is not authorized by this change. If the name is taken, stop and review alternatives rather than installing an unknown package.
+Match the commit and SHA-256 exactly before any registry write. The package name is unscoped. For a first release where the name remains unregistered, an authorized maintainer with npm 2FA can create a stage from the verified archive **after explicit staging approval**. A first stage may create a package placeholder.
 
-For subsequent stages configure an npm GitHub Actions trusted publisher: owner 89joshuaugwu, repository zazaguard-mcp, workflow filename npm-stage.yml, environment npm-release. Allow staging only, not direct publish or dist-tag modification. Configure GitHub's npm-release environment for main only and require reviewer approval where supported. No long-lived npm token is needed. Manually dispatch the staging workflow only after the security audit and clean CI review; it requires the exact package@version, reviewed main commit SHA, reviewed archive SHA-256 and a review acknowledgment, and will stage only an RC on main under the next tag. Review and approve with 2FA separately on npm. Do not use the latest tag for a release candidate.
+```sh
+npm stage publish ./release-check/zazaguard-0.1.0-rc.2.tgz --registry=https://registry.npmjs.org/ --access public --tag next --ignore-scripts
+```
+
+Record the stage ID from npm. A local first stage does not generate GitHub Actions OIDC provenance. Its independently reproducible hash is the integrity evidence. If CI provenance is a requirement for the very first version, resolve the bootstrap with the registry owner before staging. Registry ownership and 2FA must be established by the owner.
+
+For an existing package, configure a GitHub Actions trusted publisher on npm for owner `89joshuaugwu`, repository `zazaguard-mcp`, workflow `npm-stage.yml`, environment `npm-release`, with staging permission. Configure that GitHub environment for protected main and owner review. After staging approval, dispatch **Stage audited npm candidate** on main with `expected_package_version=zazaguard@0.1.0-rc.2`, the full reviewed commit, reviewed SHA-256 and review acknowledgment. The workflow explicitly requests provenance and verifies the rebuilt archive digest.
+
+Inspect the stage on npm, including version, public access, next tag, integrity and any provenance attestation. After separate **publication approval**, use the npm Staged Packages page with 2FA or run the following with the actual ID from the staging step.
+
+```sh
+npm stage approve "$STAGE_ID"
+npm view zazaguard@0.1.0-rc.2 dist.integrity dist.attestations --json --registry=https://registry.npmjs.org/
+npm dist-tag ls zazaguard --registry=https://registry.npmjs.org/
+```
+
+Compare registry integrity to the preflight SHA-512 SRI and verify the published tag is `next`. Keep the website's source-install instructions until those checks succeed. Sources: [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/), [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
 
 ## Remaining checks
 
