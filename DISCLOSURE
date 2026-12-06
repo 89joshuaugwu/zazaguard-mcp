@@ -13,3 +13,7 @@ Offline dependency matching uses records supplied by the caller. The optional CL
 Limits and reporting
 
 A parsed setting or advisory match establishes the reported observation. It does not establish runtime exploitability. Pattern matches need human review, and unsupported inputs or missing evidence can leave checks incomplete. Cryptographic references support migration planning and cannot establish quantum resistance. Review the evidence in context before acting. For private vulnerability reporting, follow SECURITY.md. PRIVACY.md describes the data flows in more detail.
+
+RC3 optional project inspection
+
+The local owner may explicitly enable bounded discovery and fresh inspection of eligible files under one project root. This expands defensive review coverage without executing source, accepting arbitrary filesystem roots from tools or adding filesystem access to the hosted service. Discovery exclusions and limits are not comprehensive secret detection. The connected AI client can receive paths and findings. Enable only for a project the owner is authorized to assess.

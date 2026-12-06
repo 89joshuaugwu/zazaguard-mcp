@@ -1,2 +1,2 @@
 import {rules,sample} from '../lib/engine.mjs';
-process.stdout.write(JSON.stringify({version:'0.1.0-rc.2',rules,samples:Object.fromEntries(['mcp','privacy','quantum','database','payment','upload'].map(k=>[k,sample(k)]))},null,2)+'\n');
+process.stdout.write(JSON.stringify({version:'0.1.0-rc.3',rules,samples:Object.fromEntries(['mcp','privacy','quantum','database','payment','upload'].map(k=>[k,sample(k)]))},null,2)+'\n');

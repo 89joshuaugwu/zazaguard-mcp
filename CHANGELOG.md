@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.1.0-rc.3 (development candidate)
+
+- Owner-opt-in local project discovery and fresh scanning through MCP and CLI; bounded batches and cross-batch correlation.
+- Separate local/hosted limits and explicit snapshot readiness; clearer selection errors and subcommand help.
+- No change to hosted input classification or filesystem access. RC3 requires review before release.
+
 ## 0.1.0-rc.2 · December 6, 2026
 
 - Declare the npm package dual-use. Release preflight checks the declaration and the exact root DISCLOSURE inside the tarball. Publication from a stage requires maintainer 2FA.

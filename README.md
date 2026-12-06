@@ -1,8 +1,8 @@
 # ZazaGuard by BuildWithZaza
 
-ZazaGuard reviews explicitly selected application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
+ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Source candidate 0.1.0-rc.2** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. The npm candidate is not published; hosted availability is separately verified.
+**Source candidate 0.1.0-rc.3** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. The npm candidate is not published; hosted availability is separately verified.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
@@ -22,7 +22,7 @@ To install the executable from your copy, build and install the local tarball. I
 
 ```sh
 npm pack --ignore-scripts
-npm install --global ./zazaguard-0.1.0-rc.2.tgz --ignore-scripts
+npm install --global ./zazaguard-0.1.0-rc.3.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -31,13 +31,16 @@ Then open a terminal **inside the application project you intend to review**. Qu
 ```sh
 zazaguard scan src/app.ts .mcp.json
 zazaguard setup
+zazaguard setup --project-scan claude-code,codex,skill,claude-skill
+zazaguard discover-project
+zazaguard scan-project
 zazaguard setup claude-code,claude-skill src/app.ts
 zazaguard config claude-desktop src/app.ts
 zazaguard uninstall claude-code,claude-skill
 npm uninstall --global zazaguard
 ```
 
-The interactive installer accepts comma-separated choices. It uses absolute Node, executable and project paths. Keep the toolkit installation stable and machine-specific entries out of shared commits. Existing shared configuration is preserved. Print an entry with config and merge it manually. Uninstall from the original project before removing the executable.
+The interactive installer accepts comma-separated choices and explicitly asks whether to enable project discovery and fresh scanning. For noninteractive setup, opt in with `--project-scan` before client names. Without it the original guidance/snapshot mode remains. Claude Code requires separate project-server approval (`claude` in the project, choose Use this MCP server); Codex requires project trust. Verify `get_capabilities`, `discover_project`, then `scan_project`. If discovery reports incomplete ignore semantics, select explicit eligible paths rather than broad project scope. Project scanning is bounded (256 files, 4096 directory entries, 16 MiB input, 160 findings); inspect exclusions and skips. No source is returned by the scanner, but connected clients receive paths and findings. It uses absolute Node, executable and project paths. Keep the toolkit installation stable and machine-specific entries out of shared commits. Existing shared configuration is preserved. Print an entry with config and merge it manually. Uninstall from the original project before removing the executable.
 
 ## Components
 
@@ -46,7 +49,7 @@ The interactive installer accepts comma-separated choices. It uses absolute Node
 | Reusable ECMAScript engine | analyze([{name,text}]), sample(name), rules and LIMITS. Works without filesystem or network imports. |
 | CLI | scan, audit, audit-online, sample, rules, doctor, setup, config, uninstall and serve. |
 | Agent Skill | skills/zazaguard-review/SKILL.md guides scope, evidence review, remediation and re-checks. |
-| Local MCP, stdio | Public rules and examples plus an owner-configured, redacted report snapshot. No call accepts a path. |
+| Local MCP, stdio | Public rules and examples plus an owner-configured, redacted report snapshot. Optional owner-authorized local project discovery and fresh bounded scans; no arbitrary roots. Hosted tools never get filesystem access. |
 | Hosted MCP, Streamable HTTP | Public catalog, explanation, examples, capabilities and separately enabled bounded public-only scanning and supplied-advisory matching. Self-hosted default disabled. |
 | Marketing website | Separate responsive Next.js static export with installation guide, examples and privacy policy. |
 
