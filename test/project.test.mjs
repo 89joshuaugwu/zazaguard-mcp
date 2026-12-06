@@ -21,7 +21,8 @@ test('bounded discovery excludes sensitive, backup, ignored and shadowed route f
  const {root,put}=await fixture(t);
  for(const [n,v] of [['package.json','{"dependencies":{"next":"1.0.0"}}'],['app/page.tsx','const x=1'],['src/app/page.tsx','const old=1'],['src/lib/util.ts','const y=2'],['.env.local','never-read'],['.backup-working-tree/old.ts','old'],['buildwithzaza-firebase-adminsdk.json','secret'],['node_modules/x/index.js','x'],['.gitignore','/internal/\n*.tmp\n'],['internal/private.ts','private'],['.mcp.json','{}']])await put(n,v);
  const d=await discoverProject(root);
- assert.deepEqual(d.files,['.mcp.json','app/page.tsx','package.json','src/lib/util.ts']);
+ assert.deepEqual(d.explicitOnly,['.mcp.json']);
+ assert.deepEqual(d.files,['app/page.tsx','package.json','src/lib/util.ts']);
  assert.ok(d.excluded['shadowed Next.js route tree']);
  await assert.rejects(scanProject(root,{scope:'files',files:['.env.local']}));
  await assert.rejects(scanProject(root,{scope:'files',files:['../other.ts']}));

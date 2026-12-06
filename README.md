@@ -2,7 +2,7 @@
 
 ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Source candidate 0.1.0-rc.3** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. The npm candidate is not published; hosted availability is separately verified.
+**Source candidate 0.1.0-rc.4** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. The npm candidate is not published; hosted availability is separately verified.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
@@ -22,7 +22,7 @@ To install the executable from your copy, build and install the local tarball. I
 
 ```sh
 npm pack --ignore-scripts
-npm install --global ./zazaguard-0.1.0-rc.3.tgz --ignore-scripts
+npm install --global ./zazaguard-0.1.0-rc.4.tgz --ignore-scripts
 zazaguard doctor
 ```
 

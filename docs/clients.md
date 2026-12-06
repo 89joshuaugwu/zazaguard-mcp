@@ -37,6 +37,6 @@ For Claude Code and Codex run `zazaguard setup --project-scan claude-code,codex,
 
 ## Verify an RC3 tarball and local connection
 
-Compare the SHA-256 of the exact candidate with the supplied checksum. On Windows run `Get-FileHash .\zazaguard-0.1.0-rc.3.tgz -Algorithm SHA256`. On Linux run `sha256sum -c SHA256SUMS` beside the tarball. On macOS use `shasum -a 256 -c SHA256SUMS`. Install with `npm install --global --offline --ignore-scripts ./zazaguard-0.1.0-rc.3.tgz`. Run `zazaguard --version` before setup. In PowerShell, `zazaguard.cmd` invokes the installed Windows command shim.
+Compare the SHA-256 of the exact candidate with the supplied checksum. On Windows run `Get-FileHash .\zazaguard-0.1.0-rc.4.tgz -Algorithm SHA256`. On Linux run `sha256sum -c SHA256SUMS` beside the tarball. On macOS use `shasum -a 256 -c SHA256SUMS`. Install with `npm install --global --offline --ignore-scripts ./zazaguard-0.1.0-rc.4.tgz`. Run `zazaguard --version` before setup. In PowerShell, `zazaguard.cmd` invokes the installed Windows command shim.
 
 After setup, `zazaguard doctor --project` inspects only the recognized project launchers. A configured count of zero can be intentional with dynamic project mode. Confirm the actual mode in the connected client with `get_capabilities`, then inspect discovery and run a fresh selection. If project mode is off and the startup snapshot is empty, the client has reviewed zero files. Changing the launcher requires a client restart. A manual merge must preserve the generated executable, root and argument order.
