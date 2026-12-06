@@ -33,3 +33,30 @@ test('worker public feature gate, static response, and private cache prevention'
 test('markdown report does not emit raw markup',()=>{
  assert.ok(!markdownReport({findings:[{id:'x',title:'<img>',file:'a.ts'}]}).includes('<img>'));
 });
+
+test('catalog summaries are compact, category filters validated, old full result remains',()=>{
+ const read=(args)=>JSON.parse(dispatch(q('list_rules',args)).result.content[0].text);
+ const full=read({});assert.equal(full.length,51);
+ const summary=read({category:'Payment security',detail:'summary'});
+ assert.equal(summary.length,3);assert.ok(summary.every(r=>!Object.hasOwn(r,'remediation')&&r.severityBand));
+ assert.ok(dispatch(q('list_rules',{detail:'unexpected'})).error);
+ assert.ok(dispatch(q('list_rules',{category:'not a category'})).error);
+});
+test('credential shaped contents and sensitive file names rejected without echo',()=>{
+ const marker='ghp_'+'A'.repeat(36);
+ for(const file of [{path:'a.ts',content:marker},{path:'firebase-adminsdk-example.json',content:'{}'},{path:'key.p8',content:'x'},{path:marker+'.ts',content:'x'}]){
+  const r=dispatch(q('scan_files',{...args,files:[file]}),null,{publicScan:true});
+  assert.ok(r.error);assert.ok(!JSON.stringify(r).includes(marker));
+ }
+});
+test('weighted quota fails closed and blocks scan when denied',async()=>{
+ const origin='https://guard.example',calls=[];
+ const env={PUBLIC_MCP:'on',PUBLIC_SCAN:'on',MCP_ORIGIN:origin,RATE_LIMITER:{limit:async a=>{calls.push(a);return {success:a.delta!==5};}}};
+ const req=new Request(origin+'/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify(q('scan_files',args))});
+ assert.equal((await worker.fetch(req,env)).status,429);assert.equal(calls.length,2);assert.equal(calls[1].delta,5);
+});
+test('large or malformed batches are rejected and unsupported coverage is explicit',()=>{
+ assert.throws(()=>scanPublic({...args,files:Array.from({length:9},(_,i)=>({path:i+'.ts',content:'x'}))}));
+ assert.throws(()=>scanPublic({...args,files:[{path:'a.ts',content:'x'.repeat(7000)},{path:'b.ts',content:'x'.repeat(7000)}]}));
+ const r=scanPublic({...args,files:[{path:'notes.pdf',content:'not a document'}]});assert.equal(r.coverage.length,0);assert.equal(r.skipped.length,1);
+});
