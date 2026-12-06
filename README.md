@@ -2,7 +2,7 @@
 
 ZazaGuard reviews explicitly selected application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Source candidate 0.1.0-rc.1** · MIT license · Node.js 22.14 or newer. The website has a separate source repository, https://github.com/89joshuaugwu/zazaguard-web. Public npm release and hosted endpoints require their own release decisions.
+**Source candidate 0.1.0-rc.2** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. The npm candidate is not published; hosted availability is separately verified.
 
 ## First run
 
@@ -20,7 +20,7 @@ To install the executable from your copy, build and install the local tarball. I
 
 ```sh
 npm pack --ignore-scripts
-npm install --global ./zazaguard-0.1.0-rc.1.tgz --ignore-scripts
+npm install --global ./zazaguard-0.1.0-rc.2.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -45,7 +45,7 @@ The interactive installer accepts comma-separated choices. It uses absolute Node
 | CLI | scan, audit, audit-online, sample, rules, doctor, setup, config, uninstall and serve. |
 | Agent Skill | skills/zazaguard-review/SKILL.md guides scope, evidence review, remediation and re-checks. |
 | Local MCP, stdio | Public rules and examples plus an owner-configured, redacted report snapshot. No call accepts a path. |
-| Hosted MCP, Streamable HTTP | Three public tools for rule catalog, explanations and embedded fixtures. Disabled by default. |
+| Hosted MCP, Streamable HTTP | Public catalog, explanation, examples, capabilities and separately enabled bounded public-only scanning and supplied-advisory matching. Self-hosted default disabled. |
 | Marketing website | Separate responsive Next.js static export with installation guide, examples and privacy policy. |
 
 ## Audit dependencies
@@ -64,9 +64,29 @@ The second command previews the exact outbound list without a connection. The th
 
 **Confirmed** means a setting was parsed or the supplied advisory data matched the package/version pair. Impact can still be uncertain. **Heuristic** identifies a text pattern requiring context. **Skipped** gives the reason for a missing or incomplete check. A clean-looking report can still be incomplete.
 
-Fourteen rules cover application TLS and Android cleartext hints, privacy logging and private-key headers, privileged-message construction and tool auto-approval, MCP launcher/transport/environment configuration, npm integrity and advisory matching, and classical or standardized post-quantum algorithm references. The crypto inventory reports observed algorithm names. It cannot verify runtime negotiation, certify quantum resistance or determine the purpose of a key from a name alone.
+51 rules cover application and mobile configuration, databases, payments, authorization, abuse prevention, uploads, web/API security, privacy, AI and MCP, dependencies and cryptographic inventory. Pattern evidence and exact observation are distinct. The catalog retains legacy severity labels for compatibility and adds severityBand, confidence, impactStatus, safe evidence templates and contextual CWE/OWASP mappings. Precise line/column are available for text matches; parsed config/lockfile entries can use ordinals instead. The crypto inventory reports observed algorithm names. It cannot verify runtime negotiation, certify quantum resistance or determine the purpose of a key from a name alone.
 
-Source checks support selected JavaScript/TypeScript, Python, Go, Rust, Java, Kotlin, Swift, PHP, Ruby and Dart files, with language-dependent pattern coverage. JSON parsing is limited to documented filenames and shapes. Android manifest checks are line-oriented. Unsupported formats, malformed files and resources over limits are reported. Business authorization, full dataflow, APK/IPA analysis, other package ecosystems, git history and live probing require other evidence.
+Source checks support selected JavaScript/TypeScript, Python, Go, Rust, Java, Kotlin, Swift, PHP, Ruby and Dart files, with language-dependent pattern coverage. JSON parsing is limited to documented filenames and shapes. Android manifest checks are line-oriented. Unsupported formats, malformed files and resources over limits are reported. Business authorization, full dataflow, APK/IPA analysis, runtime deployment checks and git history require other evidence. The exact-version dependency adapters are described below.
+
+## Public hosted inspection
+
+The official HTTPS endpoint is https://zazaguard-mcp.joshuaugwu89.workers.dev/mcp. Connect via your supported AI host and call get_capabilities first. If publicScan is true, use scan_files with dataClassification "public-or-synthetic" and files containing path and content. Ask the owner before transmitting selected public or sanitized synthetic content. Do not transmit private projects, secrets, production configuration or customer data. The declaration is not verified consent. Rejected content has already reached the service.
+
+The hosted scanner accepts up to eight files, 8 KiB per file, 12 KiB of source in total and a 16 KiB JSON-RPC body. File types and exact byte limits are reported by get_capabilities. No archive parsing, filesystem access, arbitrary network URLs or source execution. The scanner returns no raw source snippets. Caller-provided paths and dependency identities can appear in output. The app does not store scan history or log request bodies; hosting and AI providers have separate policies. Weighted IP quotas are approximate per Cloudflare location, not a global security guarantee. Use local mode for confidential work.
+
+audit_dependencies matches supplied public npm v2/v3 lockfile and public OSV record arrays encoded as JSON strings; no hosted network lookup. For current advisories, the local audit-online command previews metadata before owner authorization.
+
+## Additional dependency ecosystems
+
+Use:
+
+```sh
+zazaguard inventory requirements.txt
+zazaguard audit-inventory requirements.txt advisories.json
+zazaguard scan --markdown firestore.rules src/app.ts
+```
+
+Supported inventory subsets: npm v2/v3, pnpm v9 simple package keys, Yarn simple lock entries, exact Python requirements, crates.io Cargo.lock records, Go go.sum checksums, Composer lockfiles, and literal Maven pom.xml coordinates. The additional offline matcher compares supplied exact affected version strings; it does not evaluate non-npm ecosystem range syntax, resolve dependencies, or fetch advisories. Go checksum and Maven declaration entries may not be installed. Dynamic versions, aliases, unsupported structures and absent advisory records can leave gaps. For npm SEMVER matching continue to use audit; use audit-online only after reviewing outbound metadata.
 
 ## Embed the engine
 
@@ -76,7 +96,7 @@ const report = analyze([{ name: 'logger.ts', text: 'console.log(request.email);'
 console.log(report.findings[0].id); // PRIV-001
 ```
 
-From source use ./lib/engine.mjs. Dependency matching is exported as zazaguard/audit. Reports are JSON; stdout is reserved for results or the MCP transport. Errors use stderr. Invalid input and entirely unreadable selections exit 2. Ordinary findings use exit 0. In CI inspect both findings and skipped. Do not treat the exit code as a security verdict.
+From source use ./lib/engine.mjs. Dependency matching is exported as zazaguard/audit. Reports default to JSON; use zazaguard scan --markdown FILE ... for a text-only Markdown summary. Stdout is reserved for results or the MCP transport. Errors use stderr. Invalid input and entirely unreadable selections exit 2. Ordinary findings use exit 0. In CI inspect both findings and skipped. Do not treat the exit code as a security verdict.
 
 ## More information
 

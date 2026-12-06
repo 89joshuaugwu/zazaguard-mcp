@@ -10,7 +10,7 @@ test('official SDK connects to stdio and calls local snapshot',async()=>{
  const c=client();
  try{
   await c.connect(new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('../bin/zazaguard.mjs',import.meta.url)),'serve','--root',fileURLToPath(new URL('../',import.meta.url)),'examples/mcp.json']}));
-  assert.equal((await c.listTools()).tools.length,4);
+  assert.equal((await c.listTools()).tools.length,5);
   const r=await c.callTool({name:'inspect_selected',arguments:{}});
   assert.equal(JSON.parse(r.content[0].text).findings[0].id,'MCP-002');
  }finally{await c.close();}
@@ -20,13 +20,14 @@ test('official SDK discovers and calls the Worker across loopback HTTP',async()=
  const server=createServer(async(req,res)=>{
   const buf=[];for await(const b of req)buf.push(b);
   const request=new Request(origin+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Buffer.concat(buf)}:{})});
-  const response=await worker.fetch(request,{PUBLIC_MCP:'on',MCP_ORIGIN:origin,RATE_LIMITER:{limit:async()=>({success:true})}});
+  const response=await worker.fetch(request,{PUBLIC_MCP:'on',PUBLIC_SCAN:'on',MCP_ORIGIN:origin,RATE_LIMITER:{limit:async()=>({success:true})}});
   res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
  });
  server.listen(0,'127.0.0.1');await once(server,'listening');
  try{
   await c.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1:'+server.address().port+'/mcp')));
-  assert.equal((await c.listTools()).tools.length,3);
+  assert.equal((await c.listTools()).tools.length,6);
   const r=await c.callTool({name:'explain_rule',arguments:{id:'PQC-001'}});assert.equal(JSON.parse(r.content[0].text).status,'heuristic');
+  const scan=await c.callTool({name:'scan_files',arguments:{dataClassification:'public-or-synthetic',files:[{path:'firestore.rules',content:'allow read: if true;'}]}});assert.equal(JSON.parse(scan.content[0].text).findings[0].id,'DB-001');
  }finally{await c.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });

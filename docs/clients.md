@@ -17,7 +17,7 @@ Install the verified local tarball or keep the extracted source in a stable dire
 | Other stdio clients | zazaguard config generic | Copy command and args into the host’s documented format |
 | ChatGPT and Claude web | Operator’s deployed HTTPS /mcp URL | Use a custom connector in a workspace where that feature is enabled |
 
-Inspect an existing config before manual merging. Setup creates a new file only when its destination is absent. A client trust prompt is a separate user decision. For initial verification list the tools and call explain_rule with id MCP-002. A local tool invocation of inspect_selected takes no arguments. Hosted clients receive only three public-reference tools.
+Inspect an existing config before manual merging. Setup creates a new file only when its destination is absent. A client trust prompt is a separate user decision. For initial verification list the tools and call explain_rule with id MCP-002. A local tool invocation of inspect_selected takes no arguments. Hosted clients can discover capabilities and use separately enabled public-only scanning and supplied-advisory tools. Keep private source local. Reconnect the client if its tool list is cached.
 
 If a trusted project entry is missing in Codex, use zazaguard config codex from the intended project and merge the resulting section into the user's ~/.codex/config.toml. Restart the client or IDE. An earlier disposable Codex CLI smoke check parsed explicit stdio config, but its mcp get command did not discover the project entry. End-user IDE behavior needs validation.
 

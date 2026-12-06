@@ -19,7 +19,8 @@ export default {async fetch(request,env){
  if(url.protocol!=='https:'||url.origin!==env.MCP_ORIGIN||h.has('origin')&&h.get('origin')!==env.MCP_ORIGIN)return reply(403,null);
  if(request.method!=='POST')return reply(405,null,{Allow:'POST'});
  if(!env.RATE_LIMITER)return reply(503,null);
- try{if(!(await env.RATE_LIMITER.limit({key:h.get('CF-Connecting-IP')||'unidentified'}))?.success)return reply(429,null,{'Retry-After':'60'});}catch{return reply(503,null);}
+ const key=h.get('CF-Connecting-IP')||'unidentified';
+ try{if(!(await env.RATE_LIMITER.limit({key}))?.success)return reply(429,null,{'Retry-After':'60'});}catch{return reply(503,null);}
  if(h.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')return reply(415,null);
  const accept=(h.get('accept')||'').toLowerCase().split(',').map(s=>s.split(';')[0].trim());
  if(!accept.includes('application/json')||!accept.includes('text/event-stream'))return reply(406,null);
@@ -29,6 +30,10 @@ export default {async fetch(request,env){
  if(meta!==undefined||v===CURRENT||h.has('mcp-method')){
   if(!v||v!==meta||h.get('mcp-method')!==msg?.method||(msg?.method==='tools/call'&&(!h.has('mcp-name')||headerValue(h.get('mcp-name'))!==msg.params?.name)))return reply(400,error(null,-32020,'Header mismatch'));
  }else if(v&&!versions.slice(1).includes(v))return reply(400,error(null,-32022,'Unsupported protocol version'));
- const res=dispatch(msg);if(!res)return reply(202,null);
+ // Scan calls consume six quota units including the initial request charge.
+ if(env.PUBLIC_SCAN==='on'&&msg?.method==='tools/call'&&['scan_files','audit_dependencies'].includes(msg.params?.name)){
+  try{if(!(await env.RATE_LIMITER.limit({key,delta:5}))?.success)return reply(429,null,{'Retry-After':'60'});}catch{return reply(503,null);}
+ }
+ const res=dispatch(msg,null,{publicScan:env.PUBLIC_SCAN==='on'});if(!res)return reply(202,null);
  return reply([-32022,-32600].includes(res.error?.code)?400:200,res);
 }};

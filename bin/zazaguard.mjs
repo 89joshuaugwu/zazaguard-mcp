@@ -7,14 +7,18 @@ import {audit} from '../lib/audit.mjs';
 import {lookup} from '../lib/online.mjs';
 import {clients,manual,config,manage} from '../lib/install.mjs';
 import {serve} from '../lib/stdio.mjs';
+import {inventoryFile,matchInventory} from '../lib/inventory.mjs';
+import {markdownReport} from '../lib/report.mjs';
 import {runtimePolicy} from '../lib/runtime-policy.mjs';
 const print=v=>process.stdout.write((typeof v==='string'?v:JSON.stringify(v,null,2))+'\n');
 const help=[
- 'ZazaGuard by BuildWithZaza | 0.1.0-rc.1','',
- 'scan FILE ...                         Review selected project files',
+ 'ZazaGuard by BuildWithZaza | 0.1.0-rc.2','',
+ 'scan [--markdown] FILE ...            Review selected project files',
  'audit LOCKFILE OSV.json                Compare a lockfile with supplied OSV records offline',
  'audit-online LOCKFILE [--allow-package-metadata]   Preview or authorize public OSV queries',
- 'sample mcp|privacy|quantum             Run an embedded fixture',
+ 'inventory FILE                       Inspect supported package inventories',
+ 'audit-inventory FILE OSV.json        Match supplied exact advisory versions across ecosystems',
+ 'sample mcp|privacy|quantum|database|payment|upload             Run an embedded fixture',
  'rules | doctor | --version',
  'setup [CLIENT[,CLIENT]...] [FILE ...]  Install client entries or Skills in this project',
  'uninstall [CLIENT[,CLIENT]...]         Remove only unchanged, managed entries',
@@ -44,11 +48,16 @@ async function install(cmd,args,root){
 async function main([cmd='help',...args]){
  const root=await realpath('.');
  if(['help','--help','-h'].includes(cmd))return print(help);
- if(cmd==='--version')return print('0.1.0-rc.1');
+ if(cmd==='--version')return print('0.1.0-rc.2');
  if(cmd==='doctor'&&!args.length){const ok=sample('mcp').findings[0]?.id==='MCP-002';print({engine:ok?'pass':'failed',node:process.version,runtimeSecurity:runtimePolicy(),network:'unused',clientConnections:'not tested'});if(!ok)process.exitCode=1;return;}
  if(cmd==='sample'&&args.length===1)return print(sample(args[0]));
  if(cmd==='rules'&&!args.length)return print(rules);
- if(cmd==='scan'&&args.length){const r=reportSelection(await readSelected(root,args));print(r);if(!r.coverage.length)process.exitCode=2;return;}
+ if(cmd==='scan'&&args.length){const md=args[0]==='--markdown';if(md)args.shift();if(!args.length)throw new Error('Select files.');const r=reportSelection(await readSelected(root,args));print(md?markdownReport(r):r);if(!r.coverage.length)process.exitCode=2;return;}
+ if(cmd==='inventory'&&args.length===1||cmd==='audit-inventory'&&args.length===2){
+  const s=await readSelected(root,args);if(s.skipped.length){print({findings:[],skipped:s.skipped});process.exitCode=2;return;}
+  const i=inventoryFile(s.files[0].name,s.files[0].text);
+  return print(cmd==='inventory'?i:matchInventory(i,Array.isArray(json(s.files[1].text))?json(s.files[1].text):[json(s.files[1].text)]));
+ }
  if(cmd==='audit'&&args.length===2 || cmd==='audit-online'&&(args.length===1||args.length===2&&args[1]==='--allow-package-metadata')){
   if(kindOf(args[0])!=='lock'||cmd==='audit'&&!args[1].endsWith('.json'))throw new Error('Select an npm lockfile and a valid advisory input.');
   const s=await readSelected(root,cmd==='audit'?args:[args[0]]);if(s.skipped.length){print({findings:[],skipped:s.skipped});process.exitCode=2;return;}
@@ -63,10 +72,12 @@ async function main([cmd='help',...args]){
   const selection=await readSelected(project,args),r=reportSelection(selection);
   if(osv){
    const data=await readSelected(project,[osv]);r.skipped.push(...data.skipped);r.dependencyAudits=[];
-   const locks=selection.files.filter(f=>kindOf(f.name)==='lock');
+   const locks=selection.files.filter(f=>['lock','inventory'].includes(kindOf(f.name)));
    if(!locks.length)r.skipped.push({file:osv,reason:'No readable lockfile selected.'});
    if(data.files.length)for(const f of locks)try{
-    r.dependencyAudits.push({file:f.name,...audit(json(f.text),json(data.files[0].text))});
+    const records=json(data.files[0].text);
+    const result=kindOf(f.name)==='lock'?audit(json(f.text),records):matchInventory(inventoryFile(f.name,f.text),Array.isArray(records)?records:[records]);
+    r.dependencyAudits.push({file:f.name,...result});
     r.skipped=r.skipped.filter(x=>x.file!==f.name||!x.reason.startsWith('Advisory matching requires'));
    }catch{r.skipped.push({file:f.name,reason:'Unsupported or invalid advisory data or lockfile.'});}
   }
