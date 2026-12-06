@@ -6,6 +6,6 @@
  "workers_dev":false,
  "preview_urls":false,
  "observability":{"enabled":false},
- "vars":{"PUBLIC_MCP":"off","MCP_ORIGIN":""},
+ "vars":{"PUBLIC_MCP":"off","PUBLIC_SCAN":"off","MCP_ORIGIN":""},
  "ratelimits":[{"name":"RATE_LIMITER","namespace_id":"260501","simple":{"limit":60,"period":60}}]
 }

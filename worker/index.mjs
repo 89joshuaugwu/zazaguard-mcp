@@ -29,6 +29,6 @@ export default {async fetch(request,env){
  if(meta!==undefined||v===CURRENT||h.has('mcp-method')){
   if(!v||v!==meta||h.get('mcp-method')!==msg?.method||(msg?.method==='tools/call'&&(!h.has('mcp-name')||headerValue(h.get('mcp-name'))!==msg.params?.name)))return reply(400,error(null,-32020,'Header mismatch'));
  }else if(v&&!versions.slice(1).includes(v))return reply(400,error(null,-32022,'Unsupported protocol version'));
- const res=dispatch(msg);if(!res)return reply(202,null);
+ const res=dispatch(msg,null,{publicScan:env.PUBLIC_SCAN==='on'});if(!res)return reply(202,null);
  return reply([-32022,-32600].includes(res.error?.code)?400:200,res);
 }};

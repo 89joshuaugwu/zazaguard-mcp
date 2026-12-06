@@ -9,6 +9,7 @@
   "observability": {"enabled": false},
   "vars": {
     "PUBLIC_MCP": "on",
+    "PUBLIC_SCAN": "off",
     "MCP_ORIGIN": "https://zazaguard-mcp.joshuaugwu89.workers.dev"
   },
   "ratelimits": [{"name":"RATE_LIMITER","namespace_id":"260501","simple":{"limit":60,"period":60}}]
