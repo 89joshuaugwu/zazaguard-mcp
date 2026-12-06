@@ -27,3 +27,7 @@ The production Next.js export built. Chromium checks passed at 320, 390, 768 and
 
 ### Open gates
 Windows and macOS native runs, Cursor/Windsurf/desktop IDE checks, hosted ChatGPT and Claude acceptance, actual public endpoint activation, release-name/trademark clearance, npm publisher verification and production deployment remain open. GitHub's configured test matrix has its own run status. The package never claims deployed quantum resistance.
+
+## RC2 independent review
+
+Correct Firebase collection attribution, quoted verification options, hybrid TLS inventory, Maven comment handling and command coverage. Add a positive and negative fixture for every catalog ID. See [review evidence](docs/independent-rc2-review.md).
