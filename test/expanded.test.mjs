@@ -4,201 +4,201 @@ import {analyze,rules} from '../lib/engine.mjs';
 const fixtures=[
   {
     "id": "DB-001",
-    "name": "\\ballow\\s+(?:read|write|get|list|create|update|delete)(?:\\s*,\\s*(?:read|write|get|list|create|update|delete))*\\s*:\\s*if\\s+true\\s*;",
-    "bad": "firestore.rules",
-    "good": "allow read: if true;"
+    "name": "firestore.rules",
+    "bad": "allow read: if true;",
+    "good": "allow read: if request.auth != null;"
   },
   {
     "id": "DB-002",
-    "name": "\\ballow\\s+(?:write|create|update|delete)(?:\\s*,\\s*(?:write|create|update|delete))*\\s*:\\s*if\\s+request\\.auth\\s*!=\\s*null\\s*;",
-    "bad": "firestore.rules",
-    "good": "allow write: if request.auth != null;"
+    "name": "firestore.rules",
+    "bad": "allow write: if request.auth != null;",
+    "good": "allow write: if request.auth.uid == userId;"
   },
   {
     "id": "DB-003",
-    "name": "\\bCREATE\\s+POLICY\\b[^;]{0,800}\\bTO\\s+(?:anon|PUBLIC)\\b[^;]{0,400}\\b(?:USING|WITH\\s+CHECK)\\s*\\(\\s*true\\s*\\)",
-    "bad": "policy.sql",
-    "good": "CREATE POLICY open_read ON items TO anon USING (true);"
+    "name": "policy.sql",
+    "bad": "CREATE POLICY open_read ON items TO anon USING (true);",
+    "good": "CREATE POLICY own_read ON items TO authenticated USING (auth.uid() = owner_id);"
   },
   {
     "id": "DB-004",
-    "name": "\\bALTER\\s+TABLE\\b[^;]{0,200}\\bDISABLE\\s+ROW\\s+LEVEL\\s+SECURITY\\b",
-    "bad": "policy.sql",
-    "good": "ALTER TABLE items DISABLE ROW LEVEL SECURITY;"
+    "name": "policy.sql",
+    "bad": "ALTER TABLE items DISABLE ROW LEVEL SECURITY;",
+    "good": "ALTER TABLE items ENABLE ROW LEVEL SECURITY;"
   },
   {
     "id": "DB-005",
-    "name": "\\bGRANT\\s+ALL(?:\\s+PRIVILEGES)?\\s+ON\\b[^;]{0,350}\\bTO\\s+(?:anon|PUBLIC)\\b",
-    "bad": "policy.sql",
-    "good": "GRANT ALL ON TABLE items TO anon;"
+    "name": "policy.sql",
+    "bad": "GRANT ALL ON TABLE items TO anon;",
+    "good": "GRANT SELECT ON TABLE items TO authenticated;"
   },
   {
     "id": "DB-006",
-    "name": "\\bmatch\\s+/messages/\\{[^}\\n]{1,80}\\}\\s*\\{[\\s\\S]{0,500}?\\ballow\\s+create\\s*:\\s*if\\s+true\\s*;",
-    "bad": "firestore.rules",
-    "good": "match /messages/{id} { allow create: if true; }"
+    "name": "firestore.rules",
+    "bad": "match /messages/{id} { allow create: if true; }",
+    "good": "match /messages/{id} { allow create: if request.auth != null && request.resource.data.keys().hasOnly(['text']); }"
   },
   {
     "id": "PAY-001",
-    "name": "\\b(?:verify|verification)\\b[\\s\\S]{0,500}?\\breference\\b|\\breference\\b[\\s\\S]{0,500}?\\b(?:verify|verification)\\b",
-    "bad": "api/paystack/verify/route.ts",
-    "good": "const reference = request.body.reference; await verify(reference); await createOrder(reference);"
+    "name": "api/paystack/verify/route.ts",
+    "bad": "const reference = request.body.reference; await verify(reference); await createOrder(reference);",
+    "good": "const reference = request.body.reference; await verify(reference); await createOrderOnce(reference);"
   },
   {
     "id": "PAY-002",
-    "name": "\\b(?:POST|handler|webhook)\\b",
-    "bad": "api/paystack/webhook/route.ts",
-    "good": "export async function POST(req) { return fulfill(await req.json()); }"
+    "name": "api/paystack/webhook/route.ts",
+    "bad": "export async function POST(req) { return fulfill(await req.json()); }",
+    "good": "export async function POST(req) { const event = verifySignature(await req.text()); return fulfill(event); }"
   },
   {
     "id": "PAY-003",
-    "name": "\\b(?:verify|verification|verifyTransaction)\\b",
-    "bad": "api/paystack/verify/route.ts",
-    "good": "const result = await verify(reference); return fulfill(result);"
+    "name": "api/paystack/verify/route.ts",
+    "bad": "const result = await verify(reference); return fulfill(result);",
+    "good": "const result = await verify(reference); if(result.amount !== order.amount || result.currency !== order.currency) throw Error();"
   },
   {
     "id": "AUTH-001",
-    "name": "\\b(?:email|token\\.email)\\s*(?:===|==|!==|!=)\\s*(?:process\\.env\\.)?(?:[A-Z_]*ADMIN_EMAIL|adminEmail)\\b|(?:[A-Z_]*ADMIN_EMAIL|adminEmail)\\s*(?:===|==|!==|!=)\\s*[\\w.]*email\\b",
-    "bad": "api/admin/route.ts",
-    "good": "if (token.email === process.env.ADMIN_EMAIL) allow();"
+    "name": "api/admin/route.ts",
+    "bad": "if (token.email === process.env.ADMIN_EMAIL) allow();",
+    "good": "if (token.email_verified && token.email === process.env.ADMIN_EMAIL) allow();"
   },
   {
     "id": "AUTH-002",
-    "name": "\\b(?:jwt|jsonwebtoken)\\.decode\\s*\\(",
-    "bad": "auth.ts",
-    "good": "const claims = jwt.decode(token);"
+    "name": "auth.ts",
+    "bad": "const claims = jwt.decode(token);",
+    "good": "const claims = jwt.verify(token, publicKey);"
   },
   {
     "id": "AUTH-003",
-    "name": "\\b(?:verifySignature|verify_signature|verify_signatures)\\s*[:=]\\s*(?:false|False)\\b",
-    "bad": "auth.ts",
-    "good": "const options = {verifySignature: false};"
+    "name": "auth.ts",
+    "bad": "const options = {verifySignature: false};",
+    "good": "const options = {verifySignature: true};"
   },
   {
     "id": "AUTH-004",
-    "name": "\\b(?:setCookie|cookies\\.set|res\\.cookie)\\s*\\([^\\n]{0,400}\\b(?:httpOnly|secure)\\s*:\\s*false\\b",
-    "bad": "session.ts",
-    "good": "res.cookie('session', value, { secure: false });"
+    "name": "session.ts",
+    "bad": "res.cookie('session', value, { secure: false });",
+    "good": "res.cookie('session', value, {secure: true, httpOnly: true});"
   },
   {
     "id": "AUTH-005",
-    "name": "\\b(?:isAdmin|admin|is_staff)\\s*:\\s*(?:req|request)\\.body\\.(?:isAdmin|admin|is_staff)\\b",
-    "bad": "account.ts",
-    "good": "const user = {isAdmin: req.body.isAdmin};"
+    "name": "account.ts",
+    "bad": "const user = {isAdmin: req.body.isAdmin};",
+    "good": "const user = {isAdmin: verifiedClaims.admin === true};"
   },
   {
     "id": "ABUSE-001",
-    "name": "\\b(?:code|accessCode|access_code|codeHash)\\b",
-    "bad": "api/product-access/verify/route.ts",
-    "good": "const code = await readCode(); return verifyCode(code);"
+    "name": "api/product-access/verify/route.ts",
+    "bad": "const code = await readCode(); return verifyCode(code);",
+    "good": "const code = await readCode(); await rateLimit(req); return verifyCode(code);"
   },
   {
     "id": "ABUSE-002",
-    "name": "\\b(?:codeHash|accessCodeHash|hashedCode|computedHash)\\s*(?:===|!==|==|!=)\\s*(?:[\\w.]+Hash|storedHash)\\b|\\b(?:storedHash|expectedHash)\\s*(?:===|!==|==|!=)\\s*(?:codeHash|accessCodeHash|hashedCode|computedHash)\\b",
-    "bad": "access.ts",
-    "good": "if (computedHash === storedHash) allow();"
+    "name": "access.ts",
+    "bad": "if (computedHash === storedHash) allow();",
+    "good": "if (timingSafeEqual(computedHash, storedHash)) allow();"
   },
   {
     "id": "ABUSE-003",
-    "name": "\\b(?:req|request)\\.json\\s*\\(",
-    "bad": "api/contact/route.ts",
-    "good": "export async function POST(req) { const body = await req.json(); await save(body); }"
+    "name": "api/contact/route.ts",
+    "bad": "export async function POST(req) { const body = await req.json(); await save(body); }",
+    "good": "export async function POST(req) { const body = schema.parse(await req.json()); await rateLimit(req); await save(body); }"
   },
   {
     "id": "UPL-001",
-    "name": "\\b(?:append|set)\\s*\\(\\s*['\"]upload_preset['\"]\\s*,|\\bupload_preset\\s*:",
-    "bad": "upload.ts",
-    "good": "data.append('upload_preset', preset);"
+    "name": "upload.ts",
+    "bad": "data.append('upload_preset', preset);",
+    "good": "data.append('signature', signature);"
   },
   {
     "id": "UPL-002",
-    "name": "[\"']?\\bunsigned\\b[\"']?\\s*:\\s*true\\b",
-    "bad": "cloudinary.json",
-    "good": "{\"unsigned\":true}"
+    "name": "cloudinary.json",
+    "bad": "{\"unsigned\":true}",
+    "good": "{\"unsigned\":true,\"allowed_formats\":[\"png\"],\"max_file_size\":1000000}"
   },
   {
     "id": "UPL-003",
-    "name": "\\bpath\\.(?:join|resolve)\\s*\\([^\\n]{0,160}\\b(?:req|request)\\.file\\.originalname\\b",
-    "bad": "upload.ts",
-    "good": "const destination = path.join(root, req.file.originalname);"
+    "name": "upload.ts",
+    "bad": "const destination = path.join(root, req.file.originalname);",
+    "good": "const destination = path.join(root, generatedId);"
   },
   {
     "id": "WEB-001",
-    "name": "[\\s\\S]",
-    "bad": "next.config.ts",
-    "good": "export default { reactStrictMode: true };"
+    "name": "next.config.ts",
+    "bad": "export default { reactStrictMode: true };",
+    "good": "export default { async headers(){return [{source:'/x',headers:[{key:'X-Content-Type-Options',value:'nosniff'}]}] } };"
   },
   {
     "id": "WEB-002",
-    "name": "['\"]?Access-Control-Allow-Origin['\"]?\\s*[:,]\\s*['\"]\\*['\"]|\\borigin\\s*:\\s*['\"]\\*['\"]",
-    "bad": "cors.ts",
-    "good": "res.setHeader('Access-Control-Allow-Origin', '*');"
+    "name": "cors.ts",
+    "bad": "res.setHeader('Access-Control-Allow-Origin', '*');",
+    "good": "res.setHeader('Access-Control-Allow-Origin', allowedOrigin);"
   },
   {
     "id": "WEB-003",
-    "name": "\\bdangerouslySetInnerHTML\\s*=",
-    "bad": "view.tsx",
-    "good": "<div dangerouslySetInnerHTML={{__html: body}} />"
+    "name": "view.tsx",
+    "bad": "<div dangerouslySetInnerHTML={{__html: body}} />",
+    "good": "<div>{body}</div>"
   },
   {
     "id": "WEB-004",
-    "name": "\\b(?:redirect|res\\.redirect|NextResponse\\.redirect)\\s*\\(\\s*(?:req|request)\\.(?:query|body)\\.[a-zA-Z_]\\w*",
-    "bad": "route.ts",
-    "good": "return redirect(req.query.next);"
+    "name": "route.ts",
+    "bad": "return redirect(req.query.next);",
+    "good": "return redirect('/account');"
   },
   {
     "id": "WEB-005",
-    "name": "\\beval\\s*\\(\\s*(?:req|request)\\.(?:body|query)(?:\\.[a-zA-Z_]\\w*)?",
-    "bad": "route.ts",
-    "good": "const value = eval(req.body.expression);"
+    "name": "route.ts",
+    "bad": "const value = eval(req.body.expression);",
+    "good": "const value = JSON.parse(req.body.expression);"
   },
   {
     "id": "WEB-006",
-    "name": "\\b(?:exec|execSync|child_process\\.exec)\\s*\\(\\s*(?:req|request)\\.(?:body|query)(?:\\.[a-zA-Z_]\\w*)?",
-    "bad": "route.ts",
-    "good": "exec(req.body.command);"
+    "name": "route.ts",
+    "bad": "exec(req.body.command);",
+    "good": "spawn(fixedExecutable, allowedArgs, {shell:false});"
   },
   {
     "id": "SEC-001",
-    "name": "\\bNEXT_PUBLIC_[A-Z0-9_]*(?:SECRET|PRIVATE_KEY|SERVICE_ROLE|ADMIN_SDK|ACCESS_TOKEN|PASSWORD)[A-Z0-9_]*\\b",
-    "bad": "config.ts",
-    "good": "const key = process.env.NEXT_PUBLIC_SERVICE_ROLE;"
+    "name": "config.ts",
+    "bad": "const key = process.env.NEXT_PUBLIC_SERVICE_ROLE;",
+    "good": "const url = process.env.NEXT_PUBLIC_SUPABASE_URL;"
   },
   {
     "id": "SEC-002",
-    "name": "\\b(?:apiKey|api_key|clientSecret|client_secret|password|accessToken)\\s*[:=]\\s*['\"][^'\"\\r\\n]{8,160}['\"]",
-    "bad": "config.ts",
-    "good": "const clientSecret = \"example-not-a-real-credential\";"
+    "name": "config.ts",
+    "bad": "const clientSecret = \"example-not-a-real-credential\";",
+    "good": "const clientSecret = process.env.CLIENT_SECRET;"
   },
   {
     "id": "MOB-001",
-    "name": "android:allowBackup\\s*=\\s*['\"]true['\"]",
-    "bad": "AndroidManifest.xml",
-    "good": "<application android:allowBackup=\"true\" />"
+    "name": "AndroidManifest.xml",
+    "bad": "<application android:allowBackup=\"true\" />",
+    "good": "<application android:allowBackup=\"false\" />"
   },
   {
     "id": "MOB-002",
-    "name": "<(?:activity|service|receiver|provider)\\b(?=[^>]{0,1000}android:exported\\s*=\\s*['\"]true['\"])(?![^>]{0,1000}android:(?:permission|readPermission|writePermission)\\s*=)[^>]{0,1000}>",
-    "bad": "AndroidManifest.xml",
-    "good": "<service android:exported=\"true\" />"
+    "name": "AndroidManifest.xml",
+    "bad": "<service android:exported=\"true\" />",
+    "good": "<service android:exported=\"true\" android:permission=\"example.permission\" />"
   },
   {
     "id": "PQC-003",
-    "name": "\\b(?:createHash|hashlib\\.)\\s*\\(?\\s*['\"]?(?:md5|sha1|sha-1)\\b",
-    "bad": "crypto.ts",
-    "good": "const h = createHash('sha1');"
+    "name": "crypto.ts",
+    "bad": "const h = createHash('sha1');",
+    "good": "const h = createHash('sha256');"
   },
   {
     "id": "PQC-004",
-    "name": "\\b(?:AES[/_-](?:\\d{3}[/_-])?ECB|AES(?:128|192|256)[_-]ECB)\\b",
-    "bad": "crypto.ts",
-    "good": "const algorithm = \"AES-128-ECB\";"
+    "name": "crypto.ts",
+    "bad": "const algorithm = \"AES-128-ECB\";",
+    "good": "const algorithm = \"AES-256-GCM\";"
   },
   {
     "id": "AI-003",
-    "name": "[\"']?\\b(?:dangerouslySkipPermissions|dangerously_skip_permissions)\\b[\"']?\\s*[:=]\\s*true\\b",
-    "bad": "settings.json",
-    "good": "{\"dangerouslySkipPermissions\":true}"
+    "name": "settings.json",
+    "bad": "{\"dangerouslySkipPermissions\":true}",
+    "good": "{\"dangerouslySkipPermissions\":false}"
   }
 ];
 for(const f of fixtures){
