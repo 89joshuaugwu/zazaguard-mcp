@@ -122,3 +122,13 @@ test('an edited managed launcher with an added BOM is preserved',async t=>{
  await fs.writeFile(target,'\uFEFF'+await fs.readFile(target,'utf8'));
  await assert.rejects(manage('uninstall','claude-code',root),/Edited configuration preserved/);
 });
+test('long or line-heavy source is omitted from coverage and correlation',()=>{
+ const policy={name:'firestore.rules',text:'match /products/{id} { allow get: if true; }'};
+ for(const text of ['x'.repeat(8193)+'\nproduct.fileUrl','\n'.repeat(50000)+'product.fileUrl']){
+  const r=analyze([policy,{name:'shop.ts',text}]);
+  assert.deepEqual(r.coverage.map(c=>c.file),['firestore.rules']);
+  assert.ok(!r.findings.some(f=>f.id==='DB-007'));
+  assert.ok(r.skipped.some(s=>s.file==='shop.ts'&&s.reason.includes('budget')));
+ }
+ assert.equal(analyze([{name:'a.ts',text:'x'.repeat(8192)}]).coverage.length,1);
+});

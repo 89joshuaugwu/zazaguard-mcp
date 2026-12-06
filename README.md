@@ -126,3 +126,5 @@ node --input-type=module -e "import fs from 'node:fs'; import {analyze} from './
 ```
 
 Codex inspection recognizes literal single-line MCP table entries, string arrays, environment subtables and HTTP header subtables. Claude inspection includes project-local settings and broad shell approvals. Outputs omit credential values. Read omissions for unsupported TOML forms. Lockfile entries marked `hasInstallScript` are review leads. Online advisory preview and authorization remain separate.
+
+Long generated source lines and files over the lexical line-count budget appear in skipped results. Project JSON includes separate selected, read and scanned counts. See the [architecture limits](docs/architecture.md).
