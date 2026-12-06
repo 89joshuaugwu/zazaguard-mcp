@@ -22,6 +22,8 @@ for (const file of pack.files) {
   assert.ok(allowed.has(parts[0]), 'Unexpected package path: ' + file.path);
   assert.ok(parts.every(p => p && p !== '..' && p !== '.' && !/^(?:\.env(?:\..*)?|\.git|\.npmrc|\.ssh|\.aws|node_modules|credentials(?:\.json)?|.*\.(?:pem|key|p12|pfx))$/i.test(p)), 'Sensitive package path: ' + file.path);
   assert.ok(!names.has(file.path), 'Duplicate package path: ' + file.path);
+  assert.equal(file.mode & 0o6002, 0, 'Unsafe package mode: ' + file.path);
+  if (file.path === 'bin/zazaguard.mjs') assert.ok(file.mode & 0o100, 'Packaged CLI must be executable');
   names.add(file.path);
 }
 for (const required of ['package.json','bin/zazaguard.mjs','lib/engine.mjs','lib/protocol.mjs','skills/zazaguard-review/SKILL.md','LICENSE','SECURITY.md','PRIVACY.md']) assert.ok(names.has(required), 'Missing ' + required);
