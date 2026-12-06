@@ -45,3 +45,19 @@ jobs:
         if: matrix.component == 'worker'
         env: {WRANGLER_SEND_METRICS: "false"}
       - run: npm test
+  windows-archive:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: {node-version: 26.14.0, package-manager-cache: false}
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with: {name: candidate-package, path: candidate}
+      - shell: pwsh
+        run: |
+          $hash = ((Get-Content candidate/SHA256SUMS -Raw) -split '\s+')[0]
+          $archive = Get-Item candidate/*.tgz
+          ./qa/windows-acceptance.ps1 -Tarball $archive.FullName -ExpectedSHA256 $hash

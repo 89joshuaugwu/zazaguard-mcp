@@ -1,0 +1,36 @@
+param(
+    [Parameter(Mandatory)][string]$Tarball,
+    [Parameter(Mandatory)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$ExpectedSHA256
+)
+$ErrorActionPreference = 'Stop'
+$archive = (Resolve-Path -LiteralPath $Tarball).Path
+if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Archive checksum mismatch' }
+$tempRoot = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
+Push-Location $tempRoot.FullName
+try {
+    npm.cmd install --offline --prefix ./installation --ignore-scripts --no-audit --no-fund $archive
+    if ($LASTEXITCODE) { throw 'Offline package installation failed' }
+    $cli = (Resolve-Path './installation/node_modules/.bin/zazaguard.cmd').Path
+    New-Item -ItemType Directory project | Out-Null
+    Set-Location project
+    Set-Content -LiteralPath logger.ts -Value 'console.log(request.email);' -Encoding ascii
+    $version = & $cli --version
+    if ($LASTEXITCODE -or $version -ne '0.1.0-rc.4') { throw 'Unexpected CLI version' }
+    & $cli setup --project-scan codex,claude-code,skill logger.ts
+    if ($LASTEXITCODE) { throw 'Project setup failed' }
+    $doctor = (& $cli doctor --project | ConvertFrom-Json)
+    if ($LASTEXITCODE -or $doctor.engine -ne 'pass') { throw 'Doctor failed' }
+    $discovery = (& $cli discover-project | ConvertFrom-Json)
+    if ($LASTEXITCODE -or $discovery.files -notcontains 'logger.ts') { throw 'Discovery missed fixture' }
+    $rpc = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"scan_project","arguments":{"scope":"project"}}}'
+    $reply = ($rpc | & $cli serve --root (Get-Location).Path --project-scan | ConvertFrom-Json)
+    if ($LASTEXITCODE -or $reply.error) { throw 'Local MCP call failed' }
+    $result = $reply.result.content[0].text | ConvertFrom-Json
+    if ($result.detail -ne 'compact' -or $result.findings.id -notcontains 'PRIV-001') { throw 'Unexpected local MCP result' }
+    & $cli uninstall codex,claude-code,skill
+    if ($LASTEXITCODE -or (Test-Path .mcp.json) -or (Test-Path .codex/config.toml) -or (Test-Path .agents/skills/zazaguard-review/SKILL.md)) { throw 'Uninstall failed' }
+    Write-Output 'PASS: exact archive, Windows command shim, setup, doctor, discovery, local MCP and uninstall'
+} finally {
+    Pop-Location
+    Remove-Item -LiteralPath $tempRoot.FullName -Recurse -Force
+}
