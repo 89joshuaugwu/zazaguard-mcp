@@ -1,0 +1,11 @@
+{
+  "description": "Inert synthetic records for comparing local scanner evidence.",
+  "files": [
+    {"name":"firestore.rules","text":"match /catalog/{id} { allow read: if true; }\nmatch /products/{sku} { allow get: if true; }\nmatch /messages/{id} { allow create: if true; }"},
+    {"name":"client/shop.ts","text":"const rows = getDocs(collection(db, 'products'));\nconst delivery = product.fileUrl;"},
+    {"name":"admin/product-form.ts","text":"const product = { fileUrl: selectedAsset };"},
+    {"name":"payment/verify.ts","text":"async function confirm() {\n const result = await verifyPayment(reference);\n if (result.amount !== Math.round(product.price * 100)) return false;\n await grantRef.get();\n await grantRef.delete();\n}"},
+    {"name":"access-code/verify.ts","text":"if (hash(String(code)) !== record.data()?.codeHash) return false;"},
+    {"name":"admin/permission.ts","text":"if (user.email !== process.env.ADMIN_EMAIL) return forbidden();"}
+  ]
+}

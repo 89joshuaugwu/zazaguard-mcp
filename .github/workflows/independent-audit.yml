@@ -1,7 +1,7 @@
 name: Independent security audit
 on:
   push:
-    branches: [main, 'security/rc1-hardening', 'release/rc2-scanner']
+    branches: [main, 'security/rc1-hardening', 'release/rc2-scanner', 'rc4/final-review']
   pull_request:
     branches: [main]
   workflow_dispatch:

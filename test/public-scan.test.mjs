@@ -36,9 +36,9 @@ test('markdown report does not emit raw markup',()=>{
 
 test('catalog summaries are compact, category filters validated, old full result remains',()=>{
  const read=(args)=>JSON.parse(dispatch(q('list_rules',args)).result.content[0].text);
- const full=read({});assert.equal(full.length,51);
+ const full=read({});assert.equal(full.length,55);
  const summary=read({category:'Payment security',detail:'summary'});
- assert.equal(summary.length,3);assert.ok(summary.every(r=>!Object.hasOwn(r,'remediation')&&r.severityBand));
+ assert.equal(summary.length,6);assert.ok(summary.every(r=>!Object.hasOwn(r,'remediation')&&r.severityBand));
  assert.ok(dispatch(q('list_rules',{detail:'unexpected'})).error);
  assert.ok(dispatch(q('list_rules',{category:'not a category'})).error);
 });

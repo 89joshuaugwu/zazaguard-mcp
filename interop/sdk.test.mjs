@@ -31,3 +31,20 @@ test('official SDK discovers and calls the Worker across loopback HTTP',async()=
   const scan=await c.callTool({name:'scan_files',arguments:{dataClassification:'public-or-synthetic',files:[{path:'firestore.rules',content:'allow read: if true;'}]}});assert.equal(JSON.parse(scan.content[0].text).findings[0].id,'DB-001');
  }finally{await c.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });
+test('official SDK scans a fresh authorized project and returns linked evidence',async()=>{
+ const {mkdtemp,writeFile,rm,realpath}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const root=await realpath(await mkdtemp(join(tmpdir(),'zg-interop-'))),c=client();
+ try{
+  await writeFile(join(root,'firestore.rules'),'match /products/{id} { allow get: if true; }');
+  await writeFile(join(root,'shop.ts'),'const link=product.fileUrl;');
+  await c.connect(new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('../bin/zazaguard.mjs',import.meta.url)),'serve','--root',root,'--project-scan']}));
+  const call=async(name,args={})=>JSON.parse((await c.callTool({name,arguments:args})).content[0].text);
+  assert.equal((await call('get_capabilities')).snapshotFiles,0);
+  assert.deepEqual((await call('discover_project')).files,['firestore.rules','shop.ts']);
+  assert.ok((await call('scan_project',{scope:'project'})).findings.some(f=>f.id==='DB-007'));
+  await writeFile(join(root,'shop.ts'),'const name=product.name;');
+  assert.ok(!(await call('scan_project',{scope:'project'})).findings.some(f=>f.id==='DB-007'));
+ }finally{await c.close();await rm(root,{recursive:true,force:true});}
+});

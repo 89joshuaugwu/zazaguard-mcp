@@ -1,10 +1,12 @@
 # ZazaGuard by BuildWithZaza
 
-ZazaGuard reviews explicitly selected application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
+ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Source candidate 0.1.0-rc.2** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. The npm candidate is not published; hosted availability is separately verified.
+**Version 0.1.0** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. Verify npm publication and hosted availability independently.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
+
+Local MCP project scans default to compact reports. Request `detail: "full"` to inspect each occurrence and per-file coverage. Compare file coverage, check coverage and evidence truncation independently. Project-wide scans omit agent configuration contents. Review the discovered explicit-only paths and obtain owner approval before selecting a configuration.
 
 ## First run
 
@@ -18,11 +20,11 @@ node bin/zazaguard.mjs audit examples/package-lock.json examples/advisories.json
 npm test
 ```
 
-To install the executable from your copy, build and install the local tarball. If you received the release handoff ZIP, the tested tarball is also at the top level. Use that exact file from its directory. Avoid an unverified registry name until BuildWithZaza publishes it.
+To install the executable from your copy, build and install the local tarball. If you received the release handoff ZIP, the tested tarball is also at the top level. Use that exact file from its directory. Do not install from an unverified registry name. Once BuildWithZaza has approved publication, verify the package identity and integrity against the reviewed release before installing `zazaguard@0.1.0`.
 
 ```sh
 npm pack --ignore-scripts
-npm install --global ./zazaguard-0.1.0-rc.2.tgz --ignore-scripts
+npm install --global ./zazaguard-0.1.0.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -31,13 +33,16 @@ Then open a terminal **inside the application project you intend to review**. Qu
 ```sh
 zazaguard scan src/app.ts .mcp.json
 zazaguard setup
+zazaguard setup --project-scan claude-code,codex,skill,claude-skill
+zazaguard discover-project
+zazaguard scan-project
 zazaguard setup claude-code,claude-skill src/app.ts
 zazaguard config claude-desktop src/app.ts
 zazaguard uninstall claude-code,claude-skill
 npm uninstall --global zazaguard
 ```
 
-The interactive installer accepts comma-separated choices. It uses absolute Node, executable and project paths. Keep the toolkit installation stable and machine-specific entries out of shared commits. Existing shared configuration is preserved. Print an entry with config and merge it manually. Uninstall from the original project before removing the executable.
+The interactive installer accepts comma-separated choices and explicitly asks whether to enable project discovery and fresh scanning. For noninteractive setup, opt in with `--project-scan` before client names. Without it the original guidance/snapshot mode remains. Claude Code requires separate project-server approval (`claude` in the project, choose Use this MCP server); Codex requires project trust. Verify `get_capabilities`, `discover_project`, then `scan_project`. If discovery reports incomplete ignore semantics, select explicit eligible paths rather than broad project scope. Project scanning is bounded (256 files, 4096 directory entries, 16 MiB input, 160 findings); inspect exclusions and skips. No source is returned by the scanner, but connected clients receive paths and findings. It uses absolute Node, executable and project paths. Keep the toolkit installation stable and machine-specific entries out of shared commits. Existing shared configuration is preserved. Print an entry with config and merge it manually. Uninstall from the original project before removing the executable.
 
 ## Components
 
@@ -46,7 +51,7 @@ The interactive installer accepts comma-separated choices. It uses absolute Node
 | Reusable ECMAScript engine | analyze([{name,text}]), sample(name), rules and LIMITS. Works without filesystem or network imports. |
 | CLI | scan, audit, audit-online, sample, rules, doctor, setup, config, uninstall and serve. |
 | Agent Skill | skills/zazaguard-review/SKILL.md guides scope, evidence review, remediation and re-checks. |
-| Local MCP, stdio | Public rules and examples plus an owner-configured, redacted report snapshot. No call accepts a path. |
+| Local MCP, stdio | Public rules and examples plus an owner-configured, redacted report snapshot. Optional owner-authorized local project discovery and fresh bounded scans; no arbitrary roots. Hosted tools never get filesystem access. |
 | Hosted MCP, Streamable HTTP | Public catalog, explanation, examples, capabilities and separately enabled bounded public-only scanning and supplied-advisory matching. Self-hosted default disabled. |
 | Marketing website | Separate responsive Next.js static export with installation guide, examples and privacy policy. |
 
@@ -66,7 +71,7 @@ The second command previews the exact outbound list without a connection. The th
 
 **Confirmed** means a setting was parsed or the supplied advisory data matched the package/version pair. Impact can still be uncertain. **Heuristic** identifies a text pattern requiring context. **Skipped** gives the reason for a missing or incomplete check. A clean-looking report can still be incomplete.
 
-51 rules cover application and mobile configuration, databases, payments, authorization, abuse prevention, uploads, web/API security, privacy, AI and MCP, dependencies and cryptographic inventory. Pattern evidence and exact observation are distinct. The catalog retains legacy severity labels for compatibility and adds severityBand, confidence, impactStatus, safe evidence templates and contextual CWE/OWASP mappings. Precise line/column are available for text matches; parsed config/lockfile entries can use ordinals instead. The crypto inventory reports observed algorithm names. It cannot verify runtime negotiation, certify quantum resistance or determine the purpose of a key from a name alone.
+55 rules cover application and mobile configuration, databases, payments, authorization, abuse prevention, uploads, web/API security, privacy, AI and MCP, dependencies and cryptographic inventory. Pattern evidence and exact observation are distinct. The catalog retains legacy severity labels for compatibility and adds severityBand, confidence, impactStatus, safe evidence templates and contextual CWE/OWASP mappings. Precise line/column are available for text matches; parsed config/lockfile entries can use ordinals instead. The crypto inventory reports observed algorithm names. It cannot verify runtime negotiation, certify quantum resistance or determine the purpose of a key from a name alone.
 
 Source checks support selected JavaScript/TypeScript, Python, Go, Rust, Java, Kotlin, Swift, PHP, Ruby and Dart files, with language-dependent pattern coverage. JSON parsing is limited to documented filenames and shapes. Android manifest checks are line-oriented. Unsupported formats, malformed files and resources over limits are reported. Business authorization, full dataflow, APK/IPA analysis, runtime deployment checks and git history require other evidence. The exact-version dependency adapters are described below.
 
@@ -109,3 +114,19 @@ From source use ./lib/engine.mjs. Dependency matching is exported as zazaguard/a
 - [Privacy](PRIVACY.md), [security reporting](SECURITY.md), [release notes](CHANGELOG.md)
 
 Run npm test for core, installer, CLI, protocol and Worker-handler checks. In interop/, run npm ci --ignore-scripts and npm test. In worker/, run npm ci --ignore-scripts, npm run check and npm test. These validate packaging boundaries locally without publishing.
+
+## Review a project with ZazaGuard
+
+Run `zazaguard doctor --project` in the application directory to check the local Codex and Claude launchers. It reports the configured file count and project-scan flag. In the connected client, `get_capabilities` reports the actual startup snapshot status. With project mode enabled, review `discover_project` before calling `scan_project`. Each call reads the current files. Incomplete ignore handling or traversal requires explicit selection from discovery.
+
+The 55-rule catalog includes separate amount (PAY-003), currency (PAY-004), buyer (PAY-005) and non-atomic grant or fulfillment (PAY-006) checks. AUTH-006 identifies selected administrative checks that can fail open when configuration is missing. Firestore results identify the collection and each matching grant up to the finding limit. DB-007 links product URL fields to matching policy locations and literal collection references within the selected project. Review the recorded files before deciding what production exposes.
+
+The [storefront example](examples/rc3-storefront.json) contains inert multi-file inputs. From the toolkit directory, run the following command to inspect its correlation evidence.
+
+```sh
+node --input-type=module -e "import fs from 'node:fs'; import {analyze} from './lib/engine.mjs'; const input=JSON.parse(fs.readFileSync('examples/rc3-storefront.json')); console.log(JSON.stringify(analyze(input.files), null, 2));"
+```
+
+Codex inspection recognizes literal single-line MCP table entries, string arrays, environment subtables and HTTP header subtables. Claude inspection includes project-local settings and broad shell approvals. Outputs omit credential values. Read omissions for unsupported TOML forms. Lockfile entries marked `hasInstallScript` are review leads. Online advisory preview and authorization remain separate.
+
+Long generated source lines and files over the lexical line-count budget appear in skipped results. Project JSON includes separate selected, read and scanned counts. See the [architecture limits](docs/architecture.md).

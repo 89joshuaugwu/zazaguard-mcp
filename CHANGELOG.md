@@ -1,5 +1,25 @@
 # Release notes
 
+## 0.1.0 (production release)
+
+- Promote the reviewed RC4 implementation to the first stable package version; no detection or filesystem logic changes for this promotion.
+- Retain the npm dual-use declaration, bounded local project tools, compact and full reports, and explicit-only agent configuration handling.
+- RC4 real-client scanning was exercised on Windows with Claude Code and Antigravity; the Codex RC4 manual run remains deferred due to the owner's usage limit. Publication and deployment must be verified separately for the stable version.
+
+## 0.1.0-rc.4 (development candidate)
+
+- Group repeated product evidence by policy grant, field and assessment. Preserve distinct findings and locations.
+- Report contextual severity, omitted configurations, incomplete checks and evidence limits.
+- Verify directory identity during bounded project discovery on Linux, Windows and macOS.
+
+## 0.1.0-rc.3 (development candidate)
+
+- Owner-opt-in local project discovery and fresh scanning through MCP and CLI; bounded batches and cross-batch correlation.
+- Separate local/hosted limits and explicit snapshot readiness; clearer selection errors and subcommand help.
+- Attribute repeated Firestore grants and correlate product fields and references across batches. Split payment amount, currency and buyer checks. Inspect grant consumption, admin configuration fallbacks and digest equality.
+- Inspect literal Codex TOML, Claude local settings and npm lockfile install markers. Add launcher diagnostics, regression benchmarks and fixture examples.
+- No change to hosted input classification or filesystem access. RC3 requires review before release.
+
 ## 0.1.0-rc.2 · December 6, 2026
 
 - Declare the npm package dual-use. Release preflight checks the declaration and the exact root DISCLOSURE inside the tarball. Publication from a stage requires maintainer 2FA.
