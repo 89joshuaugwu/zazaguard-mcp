@@ -1,6 +1,6 @@
 # Security policy
 
-The 0.1 line is a release candidate. Report potential vulnerabilities through GitHub private vulnerability reporting if it is enabled. Otherwise use https://buildwithzaza.vercel.app to request a private channel before disclosing sensitive details. Include version, platform, affected operation and a redacted description. Keep credentials and private repositories out of issues. No bug bounty or response-time commitment is implied.
+The 0.1 line is the initial stable release series. Report potential vulnerabilities through GitHub private vulnerability reporting if it is enabled. Otherwise use https://buildwithzaza.vercel.app to request a private channel before disclosing sensitive details. Include version, platform, affected operation and a redacted description. Keep credentials and private repositories out of issues. No bug bounty or response-time commitment is implied.
 
 ## Threat model
 Reviewed material can contain malicious instructions, secrets, misleading filenames, links and resource-intensive input. The engine treats inputs as data. It never runs a reviewed project, installs its dependencies, fetches its URLs or offers a shell tool. Local MCP parameters cannot expand the owner's file selection. The hosted MCP has no private inspection tool, authentication or filesystem binding. Its separately enabled public-scan mode is only for public or synthetic inputs; caller classification is not proof of consent. Confidential projects must use local mode.

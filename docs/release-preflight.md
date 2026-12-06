@@ -41,12 +41,12 @@ case "$registry_status" in
 esac
 ```
 
-Read the full stage list and public version list. A first release can return E404 on the public lookup. Check the name on npm and distinguish E404 from an authentication, connectivity or registry error. A public E404 does not reserve the name or clear private stages. Proceed only if RC2 is unpublished, no stage already exists for it, and the name is available to buildwithzaza or controlled by that account. Stop for a maintainer decision on conflicts. Verify the audited tarball from the release handoff or reproduce it locally:
+Read the full stage list and public version list. A first release can return E404 on the public lookup. Check the name on npm and distinguish E404 from an authentication, connectivity or registry error. A public E404 does not reserve the name or clear private stages. Proceed only if the intended release version is unpublished, no stage already exists for it, and the name is available to buildwithzaza or controlled by that account. Stop for a maintainer decision on conflicts. Verify the audited tarball from the release handoff or reproduce it locally:
 
 ```sh
 test "$(git rev-parse HEAD)" = "${EXPECTED_SOURCE_COMMIT:?set the reviewed main SHA}"
 bash scripts/release-preflight.sh "$PWD/release-check"
-TARBALL="$PWD/release-check/zazaguard-0.1.0-rc.4.tgz"
+TARBALL="$PWD/release-check/zazaguard-0.1.0.tgz"
 printf '%s  %s\n' "${EXPECTED_SHA256:?set the reviewed SHA-256}" "$TARBALL" | sha256sum -c -
 ```
 
@@ -55,14 +55,14 @@ printf '%s  %s\n' "${EXPECTED_SHA256:?set the reviewed SHA-256}" "$TARBALL" | sh
 For a first release before npm can configure a trusted publisher, the authorized maintainer can stage the verified archive from their interactive npm session. This path can create the initial package placeholder. It provides the reviewed digest without a GitHub OIDC provenance attestation. If the first release needs that attestation, confirm a registry-supported bootstrap before staging.
 
 ```sh
-npm stage publish "$TARBALL" --registry=https://registry.npmjs.org/ --access public --tag next --ignore-scripts
+npm stage publish "$TARBALL" --registry=https://registry.npmjs.org/ --access public --tag latest --ignore-scripts
 ```
 
-When the package supports a trusted publisher, configure npm for GitHub owner `89joshuaugwu`, repository `zazaguard-mcp`, workflow `npm-stage.yml` and environment `npm-release`. Enable staging only. Leave direct publishing and dist-tag permission disabled. Limit the GitHub environment to protected main with maintainer review. The npm package access setting should require 2FA and disallow bypass tokens. After staging approval choose this workflow **or** the local stage, once. Dispatch **Stage audited npm candidate** on main with the exact package identifier, main commit, reviewed SHA-256 and review acknowledgment. The workflow verifies the commit and rebuilt archive, uses GitHub OIDC to request provenance and stages with tag `next`.
+When the package supports a trusted publisher, configure npm for GitHub owner `89joshuaugwu`, repository `zazaguard-mcp`, workflow `npm-stage.yml` and environment `npm-release`. Enable staging only. Leave direct publishing and dist-tag permission disabled. Limit the GitHub environment to protected main with maintainer review. The npm package access setting should require 2FA and disallow bypass tokens. After staging approval choose this workflow **or** the local stage, once. Dispatch **Stage audited npm release** on main with the exact package identifier, main commit, reviewed SHA-256 and review acknowledgment. The workflow verifies the commit and rebuilt archive, uses GitHub OIDC to request provenance and stages with tag `latest`.
 
 ## Verify the staged bytes and approve publication
 
-Set STAGE_ID to npm’s returned ID. Review the stage details for `zazaguard@0.1.0-rc.4`, public access, tag `next`, publisher identity and any expected provenance. Download it into a fresh directory and compare with the authorized checksum.
+Set STAGE_ID to npm’s returned ID. Review the stage details for `zazaguard@0.1.0`, public access, tag `latest`, publisher identity and any expected provenance. Download it into a fresh directory and compare with the authorized checksum.
 
 ```sh
 npm stage view "${STAGE_ID:?set the actual stage ID}" --json
@@ -79,11 +79,11 @@ Only after **separate publication approval**, run the following as buildwithzaza
 
 ```sh
 npm stage approve "$STAGE_ID" --registry=https://registry.npmjs.org/
-npm view zazaguard@0.1.0-rc.4 dist.integrity dist.attestations contentPolicy --json
+npm view zazaguard@0.1.0 dist.integrity dist.attestations contentPolicy --json
 npm dist-tag ls zazaguard
 ```
 
-Compare the registry integrity with the preflight SHA-512 SRI and confirm `next` points to RC2. Keep the website's source-install instructions until those checks succeed. See [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+Compare the registry integrity with the preflight SHA-512 SRI and confirm `latest` points to 0.1.0. Keep the website's source-install instructions until those checks succeed. See [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
 
 ## Remaining checks
 

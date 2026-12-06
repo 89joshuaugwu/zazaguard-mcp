@@ -2,7 +2,7 @@
 
 ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Source candidate 0.1.0-rc.4** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. The npm candidate is not published; hosted availability is separately verified.
+**Version 0.1.0** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. Verify npm publication and hosted availability independently.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
@@ -20,11 +20,11 @@ node bin/zazaguard.mjs audit examples/package-lock.json examples/advisories.json
 npm test
 ```
 
-To install the executable from your copy, build and install the local tarball. If you received the release handoff ZIP, the tested tarball is also at the top level. Use that exact file from its directory. Avoid an unverified registry name until BuildWithZaza publishes it.
+To install the executable from your copy, build and install the local tarball. If you received the release handoff ZIP, the tested tarball is also at the top level. Use that exact file from its directory. Do not install from an unverified registry name. Once BuildWithZaza has approved publication, verify the package identity and integrity against the reviewed release before installing `zazaguard@0.1.0`.
 
 ```sh
 npm pack --ignore-scripts
-npm install --global ./zazaguard-0.1.0-rc.4.tgz --ignore-scripts
+npm install --global ./zazaguard-0.1.0.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -115,7 +115,7 @@ From source use ./lib/engine.mjs. Dependency matching is exported as zazaguard/a
 
 Run npm test for core, installer, CLI, protocol and Worker-handler checks. In interop/, run npm ci --ignore-scripts and npm test. In worker/, run npm ci --ignore-scripts, npm run check and npm test. These validate packaging boundaries locally without publishing.
 
-## Review a project with RC3
+## Review a project with ZazaGuard
 
 Run `zazaguard doctor --project` in the application directory to check the local Codex and Claude launchers. It reports the configured file count and project-scan flag. In the connected client, `get_capabilities` reports the actual startup snapshot status. With project mode enabled, review `discover_project` before calling `scan_project`. Each call reads the current files. Incomplete ignore handling or traversal requires explicit selection from discovery.
 

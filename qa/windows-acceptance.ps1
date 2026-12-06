@@ -15,7 +15,7 @@ try {
     Set-Location project
     Set-Content -LiteralPath logger.ts -Value 'console.log(request.email);' -Encoding ascii
     $version = & $cli --version
-    if ($LASTEXITCODE -or $version -ne '0.1.0-rc.4') { throw 'Unexpected CLI version' }
+    if ($LASTEXITCODE -or $version -ne '0.1.0') { throw 'Unexpected CLI version' }
     & $cli setup --project-scan codex,claude-code,skill logger.ts
     if ($LASTEXITCODE) { throw 'Project setup failed' }
     $doctor = (& $cli doctor --project | ConvertFrom-Json)

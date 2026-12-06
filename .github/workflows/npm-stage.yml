@@ -1,4 +1,4 @@
-name: Stage audited npm candidate
+name: Stage audited npm release
 on:
   workflow_dispatch:
     inputs:
@@ -44,7 +44,7 @@ jobs:
           EXPECTED_COMMIT: ${{ inputs.expected_source_commit }}
         run: |
           test "$EXPECTED_COMMIT" = "$(git rev-parse HEAD)"
-          node -e 'const a=require("node:assert/strict"),p=require("./package.json");a.equal(process.env.EXPECTED,p.name+"@"+p.version);a.match(p.version,/^\d+\.\d+\.\d+-rc\.\d+$/);'
+          node -e 'const a=require("node:assert/strict"),p=require("./package.json");a.equal(process.env.EXPECTED,p.name+"@"+p.version);a.match(p.version,/^\d+\.\d+\.\d+$/);'
           node -e 'const a=require("node:assert/strict"),cp=require("node:child_process");const [major,minor]=cp.execFileSync("npm",["--version"],{encoding:"utf8"}).trim().split(".").map(Number);a.ok(major>11||(major===11&&minor>=15),"npm 11.15+ required");'
       - run: bash scripts/release-preflight.sh "$RUNNER_TEMP/zazaguard-release"
       - name: Stage exact archive (no public approval)
@@ -54,4 +54,4 @@ jobs:
           out="$RUNNER_TEMP/zazaguard-release"
           tarball="$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"))[0].filename)' "$out/pack.json")"
           test "$EXPECTED_SHA256" = "$(sha256sum "$out/$tarball" | cut -d ' ' -f1)"
-          npm stage publish "$out/$tarball" --registry=https://registry.npmjs.org/ --access public --tag next --provenance --ignore-scripts
+          npm stage publish "$out/$tarball" --registry=https://registry.npmjs.org/ --access public --tag latest --provenance --ignore-scripts

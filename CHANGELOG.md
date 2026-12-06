@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.1.0 (production release)
+
+- Promote the reviewed RC4 implementation to the first stable package version; no detection or filesystem logic changes for this promotion.
+- Retain the npm dual-use declaration, bounded local project tools, compact and full reports, and explicit-only agent configuration handling.
+- RC4 real-client scanning was exercised on Windows with Claude Code and Antigravity; the Codex RC4 manual run remains deferred due to the owner's usage limit. Publication and deployment must be verified separately for the stable version.
+
 ## 0.1.0-rc.4 (development candidate)
 
 - Group repeated product evidence by policy grant, field and assessment. Preserve distinct findings and locations.

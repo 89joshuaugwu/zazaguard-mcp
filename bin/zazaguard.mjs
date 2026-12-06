@@ -14,7 +14,7 @@ import {runtimePolicy} from '../lib/runtime-policy.mjs';
 import {discoverProject,scanProject,localProject} from '../lib/project.mjs';
 const print=v=>process.stdout.write((typeof v==='string'?v:JSON.stringify(v,null,2))+'\n');
 const help=[
- 'ZazaGuard by BuildWithZaza | 0.1.0-rc.4','',
+ 'ZazaGuard by BuildWithZaza | 0.1.0','',
  'scan [--markdown] FILE ...            Review selected project files (max 32)',
  'discover-project                     Preview eligible project files and exclusions',
  'scan-project [--markdown] [FILE ...]  Bounded fresh project scan (review discovery first)',
@@ -59,7 +59,7 @@ async function main([cmd='help',...args]){
  if(['scan','scan-project','discover-project','doctor','audit','audit-online','inventory','audit-inventory'].includes(cmd)&&args[0]==='--json')args.shift();
  if(cmd==='discover-project'&&!args.length)return print(await discoverProject(root));
  if(cmd==='scan-project'){const md=args[0]==='--markdown';if(md)args.shift();const r=await scanProject(root,args.length?{scope:'files',files:args}:{scope:'project'});print(md?markdownReport(r):r);if(!r.coverage.length)process.exitCode=2;return;}
- if(cmd==='--version')return print('0.1.0-rc.4');
+ if(cmd==='--version')return print('0.1.0');
  if(cmd==='doctor'&&(!args.length||args.length===1&&args[0]==='--project')){const ok=sample('mcp').findings[0]?.id==='MCP-002';print({engine:ok?'pass':'failed',...(args.length?{project:await projectDiagnostics(root)}:{}),node:process.version,runtimeSecurity:runtimePolicy(),network:'unused',clientConnections:'not tested',projectMode:'Run discover-project for eligible files. Ask the connected client for get_capabilities and inspect_selected; doctor does not prove client connectivity.'});if(!ok)process.exitCode=1;return;}
  if(cmd==='sample'&&args.length===1)return print(sample(args[0]));
  if(cmd==='rules'&&!args.length)return print(rules);
