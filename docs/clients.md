@@ -1,6 +1,6 @@
 # Connect and remove ZazaGuard
 
-Install the verified local tarball or keep the extracted source in a stable directory. Run setup in the intended project. Select explicit relative files to authorize their redacted reports for the agent. Empty selection enables public guidance. The local MCP reads its snapshot at startup; restart after changing files.
+Install the stable CLI with `npm install -g zazaguard@latest --ignore-scripts`, then run `zazaguard doctor`. For a pinned version or local source installation, see the [installation guide](../README.md#install-or-upgrade). Run setup in the intended project. Select explicit relative files to authorize their redacted reports for the agent. Empty selection enables public guidance. The local MCP reads its snapshot at startup; restart after changing files.
 
 | Client | Command | Destination or route |
 | --- | --- | --- |
