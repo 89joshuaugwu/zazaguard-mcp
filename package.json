@@ -1,6 +1,9 @@
 {
   "name": "zazaguard",
   "version": "0.1.0-rc.2",
+  "contentPolicy": {
+    "class": "dual-use"
+  },
   "license": "MIT",
   "type": "module",
   "author": "BuildWithZaza",
@@ -20,6 +23,7 @@
     "examples",
     "README.md",
     "LICENSE",
+    "DISCLOSURE",
     "PRIVACY.md",
     "SECURITY.md",
     "CHANGELOG.md"

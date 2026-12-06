@@ -2,6 +2,7 @@
 
 ## 0.1.0-rc.2 · December 6, 2026
 
+- Declare the npm package dual-use. Release preflight checks the declaration and the exact root DISCLOSURE inside the tarball. Publication from a stage requires maintainer 2FA.
 - Expand the catalog from 14 to 51 rules, with sanitized vulnerable and safer regression fixtures and additive evidence metadata.
 - Add opt-in hosted public/synthetic scanning, supplied npm advisory matching, capability discovery and category/summary filters. Preserve private local inspection and default-off self-hosting.
 - Add Markdown reports and bounded inventories/exact supplied advisory matching for additional package ecosystems.

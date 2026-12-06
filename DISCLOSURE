@@ -1,0 +1,15 @@
+ZazaGuard by BuildWithZaza — npm dual-use disclosure
+
+Purpose and classification
+
+ZazaGuard is a security research utility for developers and maintainers reviewing software they own or have permission to assess. Its CLI, reusable engine and local MCP tools inspect selected source files, configuration and dependency records. They can identify permissive access rules, unsafe agent settings, credential-handling patterns, dependency versions covered by supplied advisories and cryptographic algorithm references. These results help a maintainer decide what to investigate and fix. Someone with access to another party's files could use the same results to locate weaknesses. BuildWithZaza therefore classifies this package as dual-use under npm's policy.
+
+Operation and privacy
+
+Default analysis runs locally, in memory, without telemetry. The scanner treats inspected code and MCP commands as data. It does not execute them or probe live targets. The optional installer writes selected agent configuration, Skill files and ownership receipts in the chosen project. Reports omit raw source excerpts but can reveal paths, package versions and security-relevant findings. The caller controls terminal output, saved reports and the AI client's handling of tool results.
+
+Offline dependency matching uses records supplied by the caller. The optional CLI online audit previews eligible public npm package identities and versions. Passing --allow-package-metadata authorizes sending that metadata to api.osv.dev. Use the local CLI for confidential reviews. The separate hosted MCP service accepts only authorized public or sanitized synthetic inputs. Sending material to that service transfers it to a hosting provider. Its application does not retain scan history or log request bodies. Connected agents and infrastructure providers have their own data policies.
+
+Limits and reporting
+
+A parsed setting or advisory match establishes the reported observation. It does not establish runtime exploitability. Pattern matches need human review, and unsupported inputs or missing evidence can leave checks incomplete. Cryptographic references support migration planning and cannot establish quantum resistance. Review the evidence in context before acting. For private vulnerability reporting, follow SECURITY.md. PRIVACY.md describes the data flows in more detail.

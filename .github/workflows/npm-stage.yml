@@ -54,4 +54,4 @@ jobs:
           out="$RUNNER_TEMP/zazaguard-release"
           tarball="$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"))[0].filename)' "$out/pack.json")"
           test "$EXPECTED_SHA256" = "$(sha256sum "$out/$tarball" | cut -d ' ' -f1)"
-          npm stage publish "$out/$tarball" --access public --tag next --provenance --ignore-scripts
+          npm stage publish "$out/$tarball" --registry=https://registry.npmjs.org/ --access public --tag next --provenance --ignore-scripts
