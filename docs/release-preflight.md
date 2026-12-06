@@ -1,6 +1,6 @@
 # Release preflight and owner handoff
 
-Status: proposed checks, not a completed independent audit. This change does not publish npm, deploy a Worker, or change the secure default configuration.
+This runbook covers release checks and owner actions. See the [independent RC2 review](independent-rc2-review.md) for the findings and limits of the implementation review.
 
 ## Keep the existing public Worker online
 
@@ -14,41 +14,76 @@ Leave the root directory as worker and build command as npm run check && npm tes
 
 ## Package and audit
 
-Keep the manifest name zazaguard until the owner confirms registry ownership and naming. Never execute an unverified registry name. The preflight workflow runs existing tests, npm advisory checks (including interop and Worker lockfiles), production dry-run, archive allowlist and digest checks, and a clean local tarball installation with setup and uninstall smoke tests. No package is published or staged by this workflow. npm audit is a known-advisory check, not a guarantee of absence of vulnerabilities. Review source, full git history, install paths, parser limits, client configurations, hosting permissions, and independent static/dynamic scan findings before authorizing a release.
+The intended unscoped package is `zazaguard`, with npm publisher `buildwithzaza`. Verify the registry state immediately before staging. Never execute an unverified registry name. The preflight workflow runs existing tests, npm advisory checks (including interop and Worker lockfiles), production dry-run, archive allowlist and digest checks, and a clean local tarball installation with setup and uninstall smoke tests. No package is published or staged by this workflow. npm audit is a known-advisory check, not a guarantee of absence of vulnerabilities. Review source, full git history, install paths, parser limits, client configurations, hosting permissions, and independent static/dynamic scan findings before authorizing a release.
 
 The current installer intentionally rejects npx's transient cache paths. Install the exact reviewed tarball or a permanently installed registry version, then run zazaguard setup in an owned project. Do not advertise npx ... setup.
 
-## npm publication (owner-only)
+## npm policy decision
 
-Use Node 24 LTS at a current security patch and npm 11.15 or newer. Obtain the exact merged source commit and reviewed SHA-256 from the release review. In a clean checkout, run the following read-only registry checks and local build. A 404 for the name does not reserve it.
+BuildWithZaza classifies ZazaGuard as a dual-use security research utility. The engine can locate unsafe access controls or agent settings in selected files, and the auditor can identify package versions covered by an advisory. Those capabilities help a developer investigate a project and could also help someone locate weaknesses without authorization. The intended use, privacy boundaries and evidence limits are documented in the [package disclosure](../DISCLOSURE).
+
+The tarball must contain `contentPolicy.class` set to `dual-use` in its manifest and a root `DISCLOSURE` alongside `LICENSE`. Preflight reads both from the actual archive and checks the disclosure against the reviewed file. Maintain both across subsequent releases. Removing the declaration after publication requires npm Trust & Safety review. See the [npm dual-use policy](https://docs.npmjs.com/policies/dual-use/).
+
+## Verify the candidate and publisher
+
+Use a patched Node 24 LTS and npm 11.15 or newer. Start at the reviewed main commit and set EXPECTED_SHA256 to the SHA-256 in its release handoff. Commands below use Bash. Use a private terminal signed into npm as the publisher.
 
 ```sh
-git rev-parse HEAD
-npm whoami --registry=https://registry.npmjs.org/
-npm view zazaguard name version maintainers --registry=https://registry.npmjs.org/
+set -eu
+export npm_config_registry=https://registry.npmjs.org/
+test "$(npm whoami)" = buildwithzaza
+npm stage list zazaguard --json
+registry_status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' https://registry.npmjs.org/zazaguard)
+case "$registry_status" in
+  200) npm view zazaguard name versions maintainers --json ;;
+  404) echo 'No public package record at this time' ;;
+  *) echo "Registry check failed (HTTP $registry_status)" >&2; exit 1 ;;
+esac
+```
+
+Read the full stage list and public version list. A first release can return E404 on the public lookup. Check the name on npm and distinguish E404 from an authentication, connectivity or registry error. A public E404 does not reserve the name or clear private stages. Proceed only if RC2 is unpublished, no stage already exists for it, and the name is available to buildwithzaza or controlled by that account. Stop for a maintainer decision on conflicts. Verify the audited tarball from the release handoff or reproduce it locally:
+
+```sh
+test "$(git rev-parse HEAD)" = "${EXPECTED_SOURCE_COMMIT:?set the reviewed main SHA}"
 bash scripts/release-preflight.sh "$PWD/release-check"
-sha256sum release-check/zazaguard-0.1.0-rc.2.tgz
+TARBALL="$PWD/release-check/zazaguard-0.1.0-rc.2.tgz"
+printf '%s  %s\n' "${EXPECTED_SHA256:?set the reviewed SHA-256}" "$TARBALL" | sha256sum -c -
 ```
 
-Match the commit and SHA-256 exactly before any registry write. The package name is unscoped. For a first release where the name remains unregistered, an authorized maintainer with npm 2FA can create a stage from the verified archive **after explicit staging approval**. A first stage may create a package placeholder.
+## Stage only after explicit staging approval
+
+For a first release before npm can configure a trusted publisher, the authorized maintainer can stage the verified archive from their interactive npm session. This path can create the initial package placeholder. It provides the reviewed digest without a GitHub OIDC provenance attestation. If the first release needs that attestation, confirm a registry-supported bootstrap before staging.
 
 ```sh
-npm stage publish ./release-check/zazaguard-0.1.0-rc.2.tgz --registry=https://registry.npmjs.org/ --access public --tag next --ignore-scripts
+npm stage publish "$TARBALL" --registry=https://registry.npmjs.org/ --access public --tag next --ignore-scripts
 ```
 
-Record the stage ID from npm. A local first stage does not generate GitHub Actions OIDC provenance. Its independently reproducible hash is the integrity evidence. If CI provenance is a requirement for the very first version, resolve the bootstrap with the registry owner before staging. Registry ownership and 2FA must be established by the owner.
+When the package supports a trusted publisher, configure npm for GitHub owner `89joshuaugwu`, repository `zazaguard-mcp`, workflow `npm-stage.yml` and environment `npm-release`. Enable staging only. Leave direct publishing and dist-tag permission disabled. Limit the GitHub environment to protected main with maintainer review. The npm package access setting should require 2FA and disallow bypass tokens. After staging approval choose this workflow **or** the local stage, once. Dispatch **Stage audited npm candidate** on main with the exact package identifier, main commit, reviewed SHA-256 and review acknowledgment. The workflow verifies the commit and rebuilt archive, uses GitHub OIDC to request provenance and stages with tag `next`.
 
-For an existing package, configure a GitHub Actions trusted publisher on npm for owner `89joshuaugwu`, repository `zazaguard-mcp`, workflow `npm-stage.yml`, environment `npm-release`, with staging permission. Configure that GitHub environment for protected main and owner review. After staging approval, dispatch **Stage audited npm candidate** on main with `expected_package_version=zazaguard@0.1.0-rc.2`, the full reviewed commit, reviewed SHA-256 and review acknowledgment. The workflow explicitly requests provenance and verifies the rebuilt archive digest.
+## Verify the staged bytes and approve publication
 
-Inspect the stage on npm, including version, public access, next tag, integrity and any provenance attestation. After separate **publication approval**, use the npm Staged Packages page with 2FA or run the following with the actual ID from the staging step.
+Set STAGE_ID to npm’s returned ID. Review the stage details for `zazaguard@0.1.0-rc.2`, public access, tag `next`, publisher identity and any expected provenance. Download it into a fresh directory and compare with the authorized checksum.
 
 ```sh
-npm stage approve "$STAGE_ID"
-npm view zazaguard@0.1.0-rc.2 dist.integrity dist.attestations --json --registry=https://registry.npmjs.org/
-npm dist-tag ls zazaguard --registry=https://registry.npmjs.org/
+npm stage view "${STAGE_ID:?set the actual stage ID}" --json
+(
+  cd "$(mktemp -d)"
+  npm stage download "$STAGE_ID"
+  set -- ./*.tgz
+  test "$#" -eq 1
+  printf '%s  %s\n' "$EXPECTED_SHA256" "$1" | sha256sum -c -
+)
 ```
 
-Compare registry integrity to the preflight SHA-512 SRI and verify the published tag is `next`. Keep the website's source-install instructions until those checks succeed. Sources: [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/), [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+Only after **separate publication approval**, run the following as buildwithzaza in an interactive session. Complete npm's 2FA challenge at promotion. OIDC and tokens that bypass 2FA cannot directly publish this package. Package declaration does not guarantee npm acceptance.
+
+```sh
+npm stage approve "$STAGE_ID" --registry=https://registry.npmjs.org/
+npm view zazaguard@0.1.0-rc.2 dist.integrity dist.attestations contentPolicy --json
+npm dist-tag ls zazaguard
+```
+
+Compare the registry integrity with the preflight SHA-512 SRI and confirm `next` points to RC2. Keep the website's source-install instructions until those checks succeed. See [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
 
 ## Remaining checks
 

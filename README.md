@@ -4,6 +4,8 @@ ZazaGuard reviews explicitly selected application files, AI and MCP settings, np
 
 **Source candidate 0.1.0-rc.2** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. The npm candidate is not published; hosted availability is separately verified.
 
+ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
+
 ## First run
 
 Extract the source and run the following in this toolkit directory. Commands work in ordinary shells, including Windows PowerShell. The fixture files are synthetic. The example MCP configuration is inspected as data and is never executed.
