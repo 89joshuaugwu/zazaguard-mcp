@@ -41,3 +41,16 @@ test('broad scan omits configs; explicit scan redacts; independent coverage axes
  await writeFile(path.join(root,'firestore.rules'),'allow read: if true;\n'.repeat(180));
  assert.equal((await api.call('scan_project',{scope:'files',files:['firestore.rules']})).evidenceTruncated,true);
 });
+
+test('isolated directory helper pins identity and rejects stale authorization',async t=>{
+ const {execFileSync}=await import('node:child_process');
+ const {fileURLToPath}=await import('node:url');
+ const {authorizeRoot}=await import('../lib/files.mjs');
+ const root=await realpath(await mkdtemp(path.join(os.tmpdir(),'zg-helper-')));
+ t.after(()=>rm(root,{recursive:true,force:true}));
+ await writeFile(path.join(root,'fixture.ts'),'export const ok=true;');
+ const auth=await authorizeRoot(root);
+ const run=ino=>execFileSync(process.execPath,[fileURLToPath(new URL('../lib/discovery-helper.mjs',import.meta.url)),root,String(auth.dev),String(ino),String(auth.birth)],{encoding:'utf8'});
+ assert.deepEqual(JSON.parse(run(auth.ino)).files,['fixture.ts']);
+ assert.throws(()=>run(auth.ino+1n));
+});
