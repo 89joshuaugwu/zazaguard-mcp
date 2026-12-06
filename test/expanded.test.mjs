@@ -231,3 +231,17 @@ test('no arbitrary source or secret literal in reports; unique catalog',()=>{
  assert.equal(rules.length,51);
  assert.throws(()=>analyze([{name:'a.ts',text:''},{name:'a.ts',text:''}]));
 });
+
+test('sanitized storefront regression covers seven externally reported issue classes',()=>{
+ const files=[
+ {name:'firestore.rules',text:'match /products/{id} { allow read: if true; }\nmatch /messages/{id} { allow create: if true; }\nmatch /admin/{id} { allow read: if request.auth.token.email == "owner@example.invalid"; }'},
+ {name:'product.ts',text:'const item = {fileUrl: download};'},
+ {name:'api/paystack/verify/route.ts',text:'const reference = request.body.reference; await verify(reference); await createOrder(reference);'},
+ {name:'api/product-access/verify/route.ts',text:'const code = await readCode(); if (computedHash === storedHash) allow();'},
+ {name:'upload.ts',text:"data.append('upload_preset', preset);"},
+ {name:'next.config.ts',text:'export default { reactStrictMode: true };'}
+ ];
+ const r=analyze(files);
+ for(const id of ['DB-007','PAY-001','ABUSE-001','AUTH-001','DB-006','UPL-001','WEB-001'])assert.ok(r.findings.some(f=>f.id===id),id);
+ assert.ok(!JSON.stringify(r).includes('owner@example.invalid'));
+});

@@ -72,10 +72,12 @@ async function main([cmd='help',...args]){
   const selection=await readSelected(project,args),r=reportSelection(selection);
   if(osv){
    const data=await readSelected(project,[osv]);r.skipped.push(...data.skipped);r.dependencyAudits=[];
-   const locks=selection.files.filter(f=>kindOf(f.name)==='lock');
+   const locks=selection.files.filter(f=>['lock','inventory'].includes(kindOf(f.name)));
    if(!locks.length)r.skipped.push({file:osv,reason:'No readable lockfile selected.'});
    if(data.files.length)for(const f of locks)try{
-    r.dependencyAudits.push({file:f.name,...audit(json(f.text),json(data.files[0].text))});
+    const records=json(data.files[0].text);
+    const result=kindOf(f.name)==='lock'?audit(json(f.text),records):matchInventory(inventoryFile(f.name,f.text),Array.isArray(records)?records:[records]);
+    r.dependencyAudits.push({file:f.name,...result});
     r.skipped=r.skipped.filter(x=>x.file!==f.name||!x.reason.startsWith('Advisory matching requires'));
    }catch{r.skipped.push({file:f.name,reason:'Unsupported or invalid advisory data or lockfile.'});}
   }

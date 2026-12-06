@@ -12,6 +12,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with: {node-version: 24, package-manager-cache: false}
       - run: bash scripts/release-preflight.sh "$RUNNER_TEMP/zazaguard-release"
+      - name: Export versioned website catalog
+        shell: bash
+        run: |
+          node scripts/export-site-data.mjs > "$RUNNER_TEMP/zazaguard-release/site-catalog.json"
+          node -e 'const fs=require("node:fs");const raw=JSON.stringify(JSON.parse(fs.readFileSync(process.argv[1],"utf8")));for(let i=0;i<raw.length;i+=3000)console.log("ZG_CATALOG_PART:"+raw.slice(i,i+3000));' "$RUNNER_TEMP/zazaguard-release/site-catalog.json"
       - name: Retain reviewed package and metadata
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:

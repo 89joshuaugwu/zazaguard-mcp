@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective December 5, 2026. ZazaGuard by BuildWithZaza runs locally by default. No account or paid API is required.
+Effective December 6, 2026. ZazaGuard by BuildWithZaza runs locally by default. No account or paid API is required.
 
 ## Local use
 The engine analyzes explicitly selected files in memory. It omits source lines, credentials and configured server names from findings. The CLI writes reports to stdout and the caller controls their retention. Relative filenames, rule findings, algorithm names and package identities can be sensitive. The toolkit does not send telemetry, persist scan history or synchronize reports.
@@ -13,6 +13,6 @@ A connected coding agent can send tool results to its own provider according to 
 audit-online defaults to a local preview. Only the explicit --allow-package-metadata option sends the listed eligible npm names, versions and ecosystem to api.osv.dev. OSV can receive normal network metadata. Source, private registry URLs and credentials are excluded. The live route is unavailable to MCP clients. Local OSV record matching works offline.
 
 ## Hosted use
-The optional hosted MCP offers public rules and built-in fixtures. Never submit private material to the endpoint. HTTP clients can transmit arbitrary bytes; the server rejects unsupported tool arguments and does not log or retain request bodies. The rate limiter uses the connecting IP as its key. The Worker does not use an application database. Hosting providers may process request metadata for operation or abuse prevention under their own policies and deployment settings.
+The hosted MCP offers public rules, fixtures, capabilities and separately enabled public/synthetic source inspection. Never submit confidential source, credentials or personal information. Only transfer explicitly authorized public or sanitized synthetic material. A caller declaration is not verified consent. The Worker rejects some sensitive filenames and known credential patterns after receipt; it cannot detect all sensitive content or undo transmission. Input and output may be processed by the AI host and hosting provider. The application does not persist scan history, cache results or log request bodies. Findings contain static evidence templates, not raw source excerpts, but paths and dependency identities may be returned. The rate limiter uses the connecting IP as its key, with greater weight for scans; counts are approximate per location. The Worker does not use an application database. Hosting providers may process request metadata for operation or abuse prevention under their own policies and deployment settings.
 
 The marketing site uses self-hosted assets, no tracking cookies and no application analytics. External links follow their destination's policies. Local terminals, browsers, AI clients, reverse proxies and hosting providers may keep their own logs or caches. Contact BuildWithZaza at https://buildwithzaza.vercel.app for privacy questions.

@@ -6,11 +6,11 @@ Status: proposed checks, not a completed independent audit. This change does not
 
 The repository root for Workers Builds is worker/. The existing live endpoint is https://zazaguard-mcp.joshuaugwu89.workers.dev/mcp. The default worker/wrangler.jsonc must remain disabled for third-party checkouts. The tracked worker/wrangler.production.jsonc matches the owner's existing dashboard configuration, including the rate limiter, no preview URLs and no observability export.
 
-Before merging this PR, temporarily turn on **Disable builds** in the production Worker settings (this pauses Git-triggered builds, not the running Worker). Merge only after CI and config review. Then set the production deploy command to:
+The official Worker already uses a reviewed automatic production deploy command. Require the protected main-branch checks before merging, and preserve the production command:
 
     npm exec -- wrangler deploy --config wrangler.production.jsonc
 
-Leave the root directory as worker and build command as npm run check && npm test. Re-enable builds, trigger a fresh production build, inspect logs and verify the public connector again. Keep the Zaza Lens Worker unchanged. For immediate shutdown use the Cloudflare domain toggle; review the production config before the next deploy to avoid reactivation.
+Leave the root directory as worker and build command as npm run check && npm test. Verify each automatic deployment's logs and the public connector again. PUBLIC_SCAN is separately configurable; keep confidential source local. Keep the Zaza Lens Worker unchanged. For immediate shutdown use the Cloudflare domain toggle; review the production config before the next deploy to avoid reactivation.
 
 ## Package and audit
 
@@ -24,7 +24,7 @@ After the full audit and name/provenance verification, establish package ownersh
 
     npm whoami
     npm pack --ignore-scripts
-    npm stage publish ./zazaguard-0.1.0-rc.1.tgz --access public --tag next
+    npm stage publish ./zazaguard-0.1.0-rc.2.tgz --access public --tag next
 
 Confirm the package version, contents and integrity before approval in npm's Staged Packages page. A new-package stage may create a public placeholder; staging itself is not authorized by this change. If the name is taken, stop and review alternatives rather than installing an unknown package.
 

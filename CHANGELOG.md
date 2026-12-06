@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.1.0-rc.2 · December 6, 2026
+
+- Expand the catalog from 14 to 51 rules, with sanitized vulnerable and safer regression fixtures and additive evidence metadata.
+- Add opt-in hosted public/synthetic scanning, supplied npm advisory matching, capability discovery and category/summary filters. Preserve private local inspection and default-off self-hosting.
+- Add Markdown reports and bounded inventories/exact supplied advisory matching for additional package ecosystems.
+- Preserve zero runtime dependencies and the protected release workflow. Verify CI and production separately; npm publication and actual desktop acceptance are still release gates.
+
 ## 0.1.0-rc.1 · December 5, 2026
 
 First local source release candidate for ZazaGuard by BuildWithZaza. Versioned source, packaged distribution and a separate static website are prepared for owner review.
