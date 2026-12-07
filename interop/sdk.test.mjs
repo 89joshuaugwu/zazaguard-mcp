@@ -26,7 +26,7 @@ test('official SDK discovers and calls the Worker across loopback HTTP',async()=
  server.listen(0,'127.0.0.1');await once(server,'listening');
  try{
   await c.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1:'+server.address().port+'/mcp')));
-  assert.equal((await c.listTools()).tools.length,6);
+  assert.equal((await c.listTools()).tools.length,7);
   const r=await c.callTool({name:'explain_rule',arguments:{id:'PQC-001'}});assert.equal(JSON.parse(r.content[0].text).status,'heuristic');
   const scan=await c.callTool({name:'scan_files',arguments:{dataClassification:'public-or-synthetic',files:[{path:'firestore.rules',content:'allow read: if true;'}]}});assert.equal(JSON.parse(scan.content[0].text).findings[0].id,'DB-001');
  }finally{await c.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

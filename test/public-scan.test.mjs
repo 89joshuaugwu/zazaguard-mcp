@@ -11,7 +11,7 @@ test('public scan is separately enabled, local scope unchanged',()=>{
  assert.ok(dispatch(q('scan_files',args),{}).error);
  const r=dispatch(q('scan_files',args),null,{publicScan:true});
  assert.equal(JSON.parse(r.result.content[0].text).findings[0].id,'DB-001');
- assert.equal(dispatch({jsonrpc:'2.0',id:1,method:'tools/list'},null,{publicScan:true}).result.tools.length,6);
+ assert.equal(dispatch({jsonrpc:'2.0',id:1,method:'tools/list'},null,{publicScan:true}).result.tools.length,7);
 });
 test('bounds, classification, credential-like names, duplicates and invalid inputs',()=>{
  for(const bad of [{...args,dataClassification:'private'},{...args,extra:true},{...args,files:[]},{...args,files:[{path:'../x.ts',content:'x'}]},{...args,files:[{path:'.env',content:'x'}]},{...args,files:[{path:'service-account.json',content:'x'}]},{...args,files:[{path:'a.ts',content:'x'.repeat(8193)}]},{...args,files:[{path:'a.ts',content:'😀'.repeat(2100)}]},{...args,files:[{path:'a.ts',content:'\0'}]},{...args,files:[{path:'a.ts',content:'x'},{path:'A.ts',content:'x'}]}]){

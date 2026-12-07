@@ -12,12 +12,17 @@ import {inventoryFile,matchInventory} from '../lib/inventory.mjs';
 import {markdownReport} from '../lib/report.mjs';
 import {runtimePolicy} from '../lib/runtime-policy.mjs';
 import {discoverProject,scanProject,localProject} from '../lib/project.mjs';
+import {compactProject} from '../lib/compact.mjs';
+import {suggestBatches} from '../lib/public-scan.mjs';
+import {VERSION} from '../lib/version.mjs';
 const print=v=>process.stdout.write((typeof v==='string'?v:JSON.stringify(v,null,2))+'\n');
 const help=[
- 'ZazaGuard by BuildWithZaza | 0.1.0','',
+ 'ZazaGuard by BuildWithZaza | '+VERSION,'',
  'scan [--markdown] FILE ...            Review selected project files (max 32)',
  'discover-project                     Preview eligible project files and exclusions',
- 'scan-project [--markdown] [FILE ...]  Bounded fresh project scan (review discovery first)',
+ 'scan-project [--markdown] [--compact] [FILE ...]  Bounded fresh project scan (review discovery first)',
+ 'scan .                               Alias for authorized current-project scan',
+ 'plan-hosted MANIFEST.json             Local-only plan from public path/byte metadata',
  'audit LOCKFILE OSV.json                Compare a lockfile with supplied OSV records offline',
  'audit-online LOCKFILE [--allow-package-metadata]   Preview or authorize public OSV queries',
  'inventory FILE                       Inspect supported package inventories',
@@ -56,10 +61,11 @@ async function main([cmd='help',...args]){
  const root=await realpath('.');
  if(['help','--help','-h'].includes(cmd))return print(help);
  if(args.length===1&&['--help','-h'].includes(args[0]))return print(help);
- if(['scan','scan-project','discover-project','doctor','audit','audit-online','inventory','audit-inventory'].includes(cmd)&&args[0]==='--json')args.shift();
+ if(['scan','scan-project','discover-project','plan-hosted','doctor','audit','audit-online','inventory','audit-inventory'].includes(cmd)&&args[0]==='--json')args.shift();
  if(cmd==='discover-project'&&!args.length)return print(await discoverProject(root));
- if(cmd==='scan-project'){const md=args[0]==='--markdown';if(md)args.shift();const r=await scanProject(root,args.length?{scope:'files',files:args}:{scope:'project'});print(md?markdownReport(r):r);if(!r.coverage.length)process.exitCode=2;return;}
- if(cmd==='--version')return print('0.1.0');
+ if(cmd==='scan-project'||cmd==='scan'&&(args.length===1&&args[0]==='.'||args.length===2&&args[0]==='--markdown'&&args[1]==='.')){const md=args[0]==='--markdown';if(md)args.shift();const compact=args[0]==='--compact';if(compact)args.shift();if(cmd==='scan')args=[];const r=await scanProject(root,args.length?{scope:'files',files:args}:{scope:'project'});const output=compact?{...compactProject(r),coverage:r.coverage}:r;print(md?markdownReport(output):output);if(!r.coverage.length)process.exitCode=2;return;}
+ if(cmd==='plan-hosted'&&args.length===1&&args[0].endsWith('.json')){const input=await readSelected(root,args,{maxBytes:16384});if(input.skipped.length||input.files.length!==1)throw Error('Select a readable metadata JSON manifest.');return print(suggestBatches(json(input.files[0].text)));}
+ if(cmd==='--version')return print(VERSION);
  if(cmd==='doctor'&&(!args.length||args.length===1&&args[0]==='--project')){const ok=sample('mcp').findings[0]?.id==='MCP-002';print({engine:ok?'pass':'failed',...(args.length?{project:await projectDiagnostics(root)}:{}),node:process.version,runtimeSecurity:runtimePolicy(),network:'unused',clientConnections:'not tested',projectMode:'Run discover-project for eligible files. Ask the connected client for get_capabilities and inspect_selected; doctor does not prove client connectivity.'});if(!ok)process.exitCode=1;return;}
  if(cmd==='sample'&&args.length===1)return print(sample(args[0]));
  if(cmd==='rules'&&!args.length)return print(rules);
