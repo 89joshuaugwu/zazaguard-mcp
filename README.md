@@ -2,7 +2,7 @@
 
 ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Development source version 0.2.1-rc.1 (not published)** · Stable npm release 0.2.0. · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
+**Source version 0.2.1** · Verify the npm registry before installing a pinned version · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
@@ -19,21 +19,21 @@ zazaguard doctor
 zazaguard sample mcp
 ```
 
-For a reproducible 0.2.0 installation after registry publication:
+For a reproducible 0.2.1 installation after registry publication (use the previously published 0.2.0 until the registry confirms 0.2.1):
 
 ```sh
-npm install -g zazaguard@0.2.0 --ignore-scripts
+npm install -g zazaguard@0.2.1 --ignore-scripts
 ```
 
 On Windows PowerShell, use `npm.cmd` and `zazaguard.cmd` if script execution policy blocks the PowerShell shims. Use a stable installation path because project launchers record the executable location.
 
 ### Install from local source
 
-From a checkout of the exact approved 0.2.0 source commit, run:
+From a checkout of the exact approved 0.2.1 source commit, run:
 
 ```sh
 npm pack --ignore-scripts
-npm install -g --offline ./zazaguard-0.2.0.tgz --ignore-scripts
+npm install -g --offline ./zazaguard-0.2.1.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -98,7 +98,7 @@ The official HTTPS endpoint is https://zazaguard-mcp.joshuaugwu89.workers.dev/mc
 
 The hosted scanner accepts up to eight files, 8 KiB per file, 12 KiB of source in total and a 16 KiB JSON-RPC body. File types and exact byte limits are reported by get_capabilities. No archive parsing, filesystem access, arbitrary network URLs or source execution. The scanner returns no raw source snippets. Caller-provided paths and dependency identities can appear in output. The app does not store scan history or log request bodies; hosting and AI providers have separate policies. Weighted IP quotas are approximate per Cloudflare location, not a global security guarantee. Use local mode for confidential work.
 
-### Report detail and batch planning (0.2.0)
+### Report detail and batch planning
 
 When the connected server advertises `publicScanReportModes`, use optional `detail: "compact"` with scan_files for grouped review threads or retain the backward-compatible full default. Both include selected/read/scanned counts, coverage, check omissions and truncation; never equate a grouped count with confirmed vulnerabilities. Batch-local correlation is not whole-project analysis.
 
@@ -158,8 +158,8 @@ Long generated source lines and files over the lexical line-count budget appear 
 
 ### Real-client acceptance and report compatibility
 
-The reviewed 0.2.0-rc.1 archive passed owner-reported Windows local stdio acceptance in Claude Code, Codex and Google Antigravity on December 7, 2026. Antigravity required explicit registration and enablement in its global MCP settings in the tested installation. Use the project-generated launcher as a template and preserve existing global entries; grant only the fixed authorized project root. Verify the connected tool's version and capabilities after reconnecting. Do not register a disposable acceptance path as a permanent production launcher. Compact schemaVersion 2 and full schemaVersion 1 are intentionally different report shapes. In the maintenance candidate, locations list unique coordinates. Use observations for all rule occurrences and full detail for the original rows. Grouped review threads are not a guaranteed reduction in serialized bytes or AI usage. See docs/v0.2.0-review-handoff.md for acceptance scope and outstanding live-host verification.
+The reviewed 0.2.0-rc.1 archive passed owner-reported Windows local stdio acceptance in Claude Code, Codex and Google Antigravity on December 7, 2026. Antigravity required explicit registration and enablement in its global MCP settings in the tested installation. Use the project-generated launcher as a template and preserve existing global entries; grant only the fixed authorized project root. Verify the connected tool's version and capabilities after reconnecting. Do not register a disposable acceptance path as a permanent production launcher. Compact schemaVersion 2 and full schemaVersion 1 are intentionally different report shapes. In 0.2.1, locations list unique coordinates. Use observations for all rule occurrences and full detail for the original rows. Grouped review threads are not a guaranteed reduction in serialized bytes or AI usage. See docs/v0.2.0-review-handoff.md for acceptance scope and outstanding live-host verification.
 
-### 0.2.1 candidate refinements
+### 0.2.1 refinements
 
-The native MCP identity advertises the official title, website and a small PNG data URI derived from the owner-supplied ZazaGuard logo. Clients may ignore these fields; ChatGPT custom-app presentation is managed separately. No new HTTP route, network access or runtime dependency is introduced. Compact reports group PAY-001/003/004/005 only at the same verification coordinate; PAY-006 remains separately anchored to the state read. Unique locations remove duplicate coordinates while observations retain every rule and its individual severity/context. Compact schemaVersion remains 2 and full remains 1. Guest checkout context requires an explicit local constant marker, not merely missing authentication, and buyer mismatch recognition is more conservative. This remains bounded lexical evidence, not a control-flow proof. The 55 rule IDs and seven enabled hosted tools are unchanged. Independently review the candidate before publishing.
+The native MCP identity advertises the official title, website and a small PNG data URI derived from the owner-supplied ZazaGuard logo. Clients may ignore these fields; ChatGPT custom-app presentation is managed separately. No new HTTP route, network access or runtime dependency is introduced. Compact reports group PAY-001/003/004/005 only at the same verification coordinate; PAY-006 remains separately anchored to the state read. Unique locations remove duplicate coordinates while observations retain every rule and its individual severity/context. Compact schemaVersion remains 2 and full remains 1. Guest checkout context requires an explicit local constant marker, not merely missing authentication, and buyer mismatch recognition is more conservative. This remains bounded lexical evidence, not a control-flow proof. The 55 rule IDs and seven enabled hosted tools are unchanged. The independent review and Windows CLI fixture acceptance passed on the reviewed RC1; see docs/v0.2.1-review-handoff.md. The stable archive has a different version and digest. Verify its CI, publication, hosted deployment and real-client behavior separately; GUI logo display is not established.

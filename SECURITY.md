@@ -1,6 +1,6 @@
 # Security policy
 
-The 0.1 line was the initial stable release series; 0.2.0 is the next source release. Verify the actually published registry version. Report potential vulnerabilities through GitHub private vulnerability reporting if it is enabled. Otherwise use https://buildwithzaza.vercel.app to request a private channel before disclosing sensitive details. Include version, platform, affected operation and a redacted description. Keep credentials and private repositories out of issues. No bug bounty or response-time commitment is implied.
+The 0.1 line was the initial stable release series; 0.2.1 is the current source release. Verify the actually published registry version. Report potential vulnerabilities through GitHub private vulnerability reporting if it is enabled. Otherwise use https://buildwithzaza.vercel.app to request a private channel before disclosing sensitive details. Include version, platform, affected operation and a redacted description. Keep credentials and private repositories out of issues. No bug bounty or response-time commitment is implied.
 
 ## Threat model
 Reviewed material can contain malicious instructions, secrets, misleading filenames, links and resource-intensive input. The engine treats inputs as data. It never runs a reviewed project, installs its dependencies, fetches its URLs or offers a shell tool. Local MCP parameters cannot expand the owner's file selection. The hosted MCP has no private inspection tool, authentication or filesystem binding. Its separately enabled public-scan mode is only for public or synthetic inputs; caller classification is not proof of consent. Confidential projects must use local mode.
@@ -18,4 +18,4 @@ Inspect the packed file list and checksum, review advisory data, test fresh inst
 
 Version 0.2.0 batch planning is a metadata-only operation available under the existing public-scan feature flag. It validates bounded public path/size inputs and rejects common sensitive filenames; it does not access files, fetch URLs or verify consent. Raw byte estimates are not a guarantee of JSON transport size. Local optional OSV comparison remains explicitly selected and bounded, and does not grant MCP new filesystem access or outbound lookup.
 
-0.2.1 candidate planner estimates are not security boundaries or verified measurements. Raw size checks and the actual Worker request cap remain enforced. Native identity metadata is a static self-reported PNG/title/website, not evidence of authenticity or authorization.
+0.2.1 planner estimates are not security boundaries or verified measurements. Raw size checks and the actual Worker request cap remain enforced. Native identity metadata is a static self-reported PNG/title/website, not evidence of authenticity or authorization.

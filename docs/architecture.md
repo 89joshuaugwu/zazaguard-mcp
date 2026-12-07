@@ -26,7 +26,7 @@ The optional `suggest_batches` tool is gated by PUBLIC_SCAN and takes only 1–4
 
 The local CLI `scan .` invokes existing bounded project discovery/scan. `scan-project --osv` additionally reads one explicitly supplied, at most 1 MiB project-relative advisory JSON input using the same authorized root. It compares at most eight selected covered npm locks and returns at most 160 advisory findings separately from source evidence; other ecosystems remain separate. The optional path is not exposed through MCP. No outbound network or automatic advisory acquisition.
 
-## 0.2.1 candidate
+## 0.2.1
 
 The MCP serverInfo uses a static title, websiteUrl and bounded 96x96 PNG data URI from the owner's supplied branding (PNG SHA-256 fbb464086e12ee2e73dcc1346e890519b68dfdc6cd755e8ba4dcedc2e715a9f1). Legacy initialize and modern result metadata use the same identity. No network or additional HTTP route is required, but rendering is client-dependent and modern metadata has a small per-response overhead. It cannot change an App-owned ChatGPT icon.
 
