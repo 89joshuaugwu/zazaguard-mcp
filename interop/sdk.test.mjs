@@ -5,11 +5,14 @@ import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import worker from '../worker/index.mjs';
+import {SERVER_INFO} from '../lib/branding.mjs';
 const client=()=>new Client({name:'zazaguard-interop',version:'1'},{capabilities:{}});
 test('official SDK connects to stdio and calls local snapshot',async()=>{
  const c=client();
  try{
   await c.connect(new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('../bin/zazaguard.mjs',import.meta.url)),'serve','--root',fileURLToPath(new URL('../',import.meta.url)),'examples/mcp.json']}));
+  const identity=c.getServerVersion();
+  assert.equal(identity.title,SERVER_INFO.title);assert.deepEqual(identity.icons,SERVER_INFO.icons);
   assert.equal((await c.listTools()).tools.length,5);
   const r=await c.callTool({name:'inspect_selected',arguments:{}});
   assert.equal(JSON.parse(r.content[0].text).findings[0].id,'MCP-002');
@@ -26,6 +29,8 @@ test('official SDK discovers and calls the Worker across loopback HTTP',async()=
  server.listen(0,'127.0.0.1');await once(server,'listening');
  try{
   await c.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1:'+server.address().port+'/mcp')));
+  const identity=c.getServerVersion();
+  assert.equal(identity.title,SERVER_INFO.title);assert.deepEqual(identity.icons,SERVER_INFO.icons);
   assert.equal((await c.listTools()).tools.length,7);
   const r=await c.callTool({name:'explain_rule',arguments:{id:'PQC-001'}});assert.equal(JSON.parse(r.content[0].text).status,'heuristic');
   const scan=await c.callTool({name:'scan_files',arguments:{dataClassification:'public-or-synthetic',files:[{path:'firestore.rules',content:'allow read: if true;'}]}});assert.equal(JSON.parse(scan.content[0].text).findings[0].id,'DB-001');
