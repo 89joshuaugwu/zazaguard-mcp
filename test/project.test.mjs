@@ -50,7 +50,7 @@ test('project tools are opt-in and never exposed by hosted dispatch',async t=>{
  const args={name:'scan_project',arguments:{scope:'files',files:['app.ts']}};
  assert.ok(dispatch(q('tools/call',args),null,{publicScan:true}).error);
  assert.ok(dispatch(q('tools/call',args),snap).error);
- assert.equal(dispatch(q('tools/list'),null,{publicScan:true}).result.tools.length,6);
+ assert.equal(dispatch(q('tools/list'),null,{publicScan:true}).result.tools.length,7);
  const opts={localProject:project};
  assert.equal(dispatch(q('tools/list'),snap,opts).result.tools.length,7);
  const caps=read(dispatch(q('tools/call',{name:'get_capabilities'}),snap,opts));

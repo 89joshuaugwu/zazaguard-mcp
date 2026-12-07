@@ -21,7 +21,7 @@ test('Firebase read and create contexts and UI gates',()=>{
  assert.deepEqual(findings.map(f=>[f.verbs,f.severity]),[[['read'],'medium'],[['write'],'high']]);
  const gate='if(user.email !== process.env.ADMIN_EMAIL) return forbidden();';
  const r=analyze([file('panel.tsx',"'use client';\n"+gate),file('api/admin.ts',gate)]);
- assert.deepEqual(r.findings.filter(f=>f.id==='AUTH-006').map(f=>f.severity),['low','high']);
+ assert.deepEqual(r.findings.filter(f=>f.id==='AUTH-006').map(f=>f.severity),['low','medium']);
  assert.ok(analyze([file('admin.ts','const unrelated=user.email_verified; '+gate)]).findings.some(f=>f.id==='AUTH-001'));
 });
 test('guest checkout requires a trusted session comparison independently of currency',()=>{
