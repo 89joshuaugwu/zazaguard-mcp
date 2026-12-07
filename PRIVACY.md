@@ -24,3 +24,5 @@ The owner may opt in to bounded project discovery and fresh scans at setup or la
 ## 0.2.0 additions
 
 The optional hosted batch planner accepts caller-authorized public or sanitized synthetic relative paths and byte sizes only. Filenames may themselves be sensitive; do not send private paths. It does not read file contents, access the filesystem or retain planning history in application storage. Run `plan-hosted` locally to avoid transfer. The local `scan-project --osv` command reads an explicitly selected advisory file and selected lockfiles in memory, without network access. The same connected-client and infrastructure policy caveats apply.
+
+0.2.1 candidate: the planner may also accept the caller-measured numeric serialized-string byte length, never the source string itself. Use local planning for private metadata. The static server icon is embedded in protocol metadata and does not trigger an application-initiated external image request.
