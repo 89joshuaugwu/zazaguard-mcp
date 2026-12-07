@@ -86,7 +86,7 @@ test('guest context is explicit and never inferred from missing login, comments 
  assert.equal(buyer('if(p.customerId!==session.uid) return false;'),undefined);
 });
 test('buyer comparisons require direct fail-closed mismatch evidence, not telemetry or unrelated conditions',()=>{
- for(const text of ['log(p.sessionId===order.sessionId);','log(ok || p.sessionId!==order.sessionId);','if(flag && p.sessionId!==order.sessionId) throw Error();','if(p.sessionId===order.sessionId) return false;','if(p.sessionId!==order.sessionId) log("mismatch");','if(order.sessionId!==session.sessionId) throw Error();','if(req.body.sessionId!==order.sessionId) throw Error();']){
+ for(const text of ['log(p.sessionId===order.sessionId);','log(ok || p.sessionId!==order.sessionId);','if(flag && p.sessionId!==order.sessionId) throw Error();','if(p.sessionId===order.sessionId) return false;','if(p.sessionId!==order.sessionId) log("mismatch");','if(order.sessionId!==session.sessionId) throw Error();','if(req.body.sessionId!==order.sessionId) throw Error();','if(p.sessionId!==order.sessionId === false) throw Error();','if(wrap(ok || p.sessionId!==order.sessionId)) throw Error();','if(p.sessionId!==order.sessionId + suffix) throw Error();']){
   assert.ok(buyer(text),text);
  }
  for(const text of ['if(p.sessionId!==order.sessionId) throw Error();','if(p.amount!==order.amount || p.sessionId!==order.sessionId) return false;']){
