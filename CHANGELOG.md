@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.2.1 (stable source promotion; verify registry and deployment separately)
+
+- Advertise official MCP title, website and bounded embedded PNG icon for clients supporting native metadata; no external fetch or app branding mutation.
+- Group payment verification review threads at identical coordinates while preserving each rule, context and severity; deduplicate compact location coordinates; improve Markdown and correct project scope wording.
+- Make guest context and buyer-binding recognition more conservative; keep high potential impact and independent amount, currency, idempotency and atomic-write checks.
+- Add optional measured JSON string bytes and serialized request-size estimates with metadata reserve to hosted and offline planning. Keep raw limits and actual transport limits unchanged.
+- Independent review preserves distinct payment verification windows, strengthens lexical denial and guest-marker recognition, fixes planner correlation hints, and retains occurrence-specific potential impact and state-read locations in reports.
+- Maintain 55 rule IDs, seven enabled hosted tools, zero runtime dependencies and full report compatibility. The reviewed RC1 passed 241 core tests, all 17 CI jobs, and Windows owner CLI acceptance with seven observations grouped into two review threads. Stable promotion changes version and release documentation only. Exact stable archive, registry, live hosted MCP and real-client acceptance must be verified separately; actual logo rendering remains client-dependent.
+
 ## 0.2.0 (stable source promotion; registry and deployment verified separately)
 
 - Add contextual authorization/payment review, explicit potential impact and rule-specific false-positive guidance while preserving high-risk observations.
