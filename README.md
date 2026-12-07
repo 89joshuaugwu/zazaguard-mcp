@@ -2,11 +2,11 @@
 
 ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Development branch: 0.2.0-rc.1 (not published). Stable npm release: 0.1.0** · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
+**Source version 0.2.0** · Release promotion pending registry verification; install `@0.2.0` only after publication is confirmed. · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
-Local MCP project scans default to compact reports. Request `detail: "full"` to inspect each occurrence and per-file coverage. RC1 adds grouped review threads for the same message grant, repeated product policy/field evidence and payment writes linked to one preceding read. `issueCount` is not a count of verified vulnerabilities. `relatedRules`, `observations`, locations and related evidence remain available; full mode preserves each original observation. Context-specific severity never confirms exploitability; `potentialSeverity` preserves serious conditional impact. Compare file coverage, check coverage and evidence truncation independently. Project-wide scans omit agent configuration contents. Review the discovered explicit-only paths and obtain owner approval before selecting a configuration.
+Local MCP project scans default to compact reports. Request `detail: "full"` to inspect each occurrence and per-file coverage. Version 0.2.0 adds grouped review threads for the same message grant, repeated product policy/field evidence and payment writes linked to one preceding read. `issueCount` is not a count of verified vulnerabilities. `relatedRules`, `observations`, locations and related evidence remain available; full mode preserves each original observation. Context-specific severity never confirms exploitability; `potentialSeverity` preserves serious conditional impact. Compare file coverage, check coverage and evidence truncation independently. Project-wide scans omit agent configuration contents. Review the discovered explicit-only paths and obtain owner approval before selecting a configuration.
 
 ## Install or upgrade
 
@@ -19,21 +19,21 @@ zazaguard doctor
 zazaguard sample mcp
 ```
 
-For a reproducible 0.1.0 installation:
+For a reproducible 0.2.0 installation after registry publication:
 
 ```sh
-npm install -g zazaguard@0.1.0 --ignore-scripts
+npm install -g zazaguard@0.2.0 --ignore-scripts
 ```
 
 On Windows PowerShell, use `npm.cmd` and `zazaguard.cmd` if script execution policy blocks the PowerShell shims. Use a stable installation path because project launchers record the executable location.
 
 ### Install from local source
 
-From the [reviewed 0.1.0 source](https://github.com/89joshuaugwu/zazaguard-mcp/tree/da5fbd545ad2f44e401416546b104c2a6a83a5b1), run:
+From a checkout of the exact approved 0.2.0 source commit, run:
 
 ```sh
 npm pack --ignore-scripts
-npm install -g --offline ./zazaguard-0.1.0.tgz --ignore-scripts
+npm install -g --offline ./zazaguard-0.2.0.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -98,7 +98,7 @@ The official HTTPS endpoint is https://zazaguard-mcp.joshuaugwu89.workers.dev/mc
 
 The hosted scanner accepts up to eight files, 8 KiB per file, 12 KiB of source in total and a 16 KiB JSON-RPC body. File types and exact byte limits are reported by get_capabilities. No archive parsing, filesystem access, arbitrary network URLs or source execution. The scanner returns no raw source snippets. Caller-provided paths and dependency identities can appear in output. The app does not store scan history or log request bodies; hosting and AI providers have separate policies. Weighted IP quotas are approximate per Cloudflare location, not a global security guarantee. Use local mode for confidential work.
 
-### RC1 report detail and batch planning (development only)
+### Report detail and batch planning (0.2.0)
 
 When the connected server advertises `publicScanReportModes`, use optional `detail: "compact"` with scan_files for grouped review threads or retain the backward-compatible full default. Both include selected/read/scanned counts, coverage, check omissions and truncation; never equate a grouped count with confirmed vulnerabilities. Batch-local correlation is not whole-project analysis.
 
@@ -155,3 +155,7 @@ node --input-type=module -e "import fs from 'node:fs'; import {analyze} from './
 Codex inspection recognizes literal single-line MCP table entries, string arrays, environment subtables and HTTP header subtables. Claude inspection includes project-local settings and broad shell approvals. Outputs omit credential values. Read omissions for unsupported TOML forms. Lockfile entries marked `hasInstallScript` are review leads. Online advisory preview and authorization remain separate.
 
 Long generated source lines and files over the lexical line-count budget appear in skipped results. Project JSON includes separate selected, read and scanned counts. See the [architecture limits](docs/architecture.md).
+
+### Real-client acceptance and report compatibility
+
+The reviewed 0.2.0-rc.1 archive passed owner-reported Windows local stdio acceptance in Claude Code, Codex and Google Antigravity on December 7, 2026. Antigravity required explicit registration and enablement in its global MCP settings in the tested installation. Use the project-generated launcher as a template and preserve existing global entries; grant only the fixed authorized project root. Verify the connected tool's version and capabilities after reconnecting. Do not register a disposable acceptance path as a permanent production launcher. Compact schemaVersion 2 and full schemaVersion 1 are intentionally different report shapes. Duplicate compact location entries represent separate rule observations at the same coordinate; use observations and full detail to recover evidence. Grouped review threads are not a guaranteed reduction in serialized bytes or AI usage. See docs/v0.2.0-review-handoff.md for acceptance scope and outstanding live-host verification.

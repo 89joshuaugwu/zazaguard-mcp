@@ -18,7 +18,7 @@ Use directories under owner control. Same-device bind mounts, hostile concurrent
 
 Lexical source, policy and Android checks accept up to 8,192 UTF-16 code units per line and 50,000 lines per file. Oversized text appears in skipped results and cannot contribute cross-file evidence. JSON lockfiles have separate size and entry budgets. Project reports distinguish selected, read and scanned file counts.
 
-## 0.2.0 RC1 review refinements
+## 0.2.0 review refinements
 
 Compact reports group review threads, not confirmed vulnerabilities. Each group preserves rule identities and occurrence coordinates; `relatedIndexes` link observations to shared evidence. Full detail remains the default for hosted scans. Public reports separately report file coverage, check coverage and evidence truncation. Conditional risks keep a potentialSeverity hint; names and guest markers do not establish authorization.
 
