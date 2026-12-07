@@ -15,3 +15,5 @@ The optional network path is a CLI-only fixed HTTPS OSV lookup with explicit aut
 
 ## Release controls
 Inspect the packed file list and checksum, review advisory data, test fresh installs and uninstalls and verify the intended publisher. Use least-privilege credentials. The supplied CI workflows test only. Report limitations alongside platform support and avoid treating a successful sample as a security certification.
+
+RC1 batch planning is a metadata-only operation available under the existing public-scan feature flag. It validates bounded public path/size inputs and rejects common sensitive filenames; it does not access files, fetch URLs or verify consent. Raw byte estimates are not a guarantee of JSON transport size. Local optional OSV comparison remains explicitly selected and bounded, and does not grant MCP new filesystem access or outbound lookup.

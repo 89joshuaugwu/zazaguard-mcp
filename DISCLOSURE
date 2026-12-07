@@ -19,3 +19,5 @@ A parsed setting or advisory match establishes the reported observation. It does
 RC3 optional project inspection
 
 The local owner may explicitly enable bounded discovery and fresh inspection of eligible files under one project root. This expands defensive review coverage without executing source, accepting arbitrary filesystem roots from tools or adding filesystem access to the hosted service. Discovery exclusions and limits are not comprehensive secret detection. The connected AI client can receive paths and findings. Enable only for a project the owner is authorized to assess.
+
+RC1 development candidate: an optional public batch planner processes explicitly authorized relative path and size metadata, not file contents; filenames can be sensitive. It may repeat a policy to help batch-local correlation. The equivalent CLI planner operates offline. Optional local project advisory matching uses an explicitly supplied JSON dataset and bounded selected npm lockfiles without contacting a service. Grouped report counts are review threads, not verified vulnerability counts.

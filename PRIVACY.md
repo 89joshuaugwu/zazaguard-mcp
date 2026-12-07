@@ -20,3 +20,7 @@ The marketing site uses self-hosted assets, no tracking cookies and no applicati
 ## Optional local project mode (RC3)
 
 The owner may opt in to bounded project discovery and fresh scans at setup or launch. The local process reads eligible project-relative names and selected content under its fixed authorized root, including limited configuration metadata. It does not execute project code, follow links, or transmit content. Common sensitive names, hidden files, build/backup directories, and a conservative root ignore subset are excluded. Discovery is not a complete Git ignore implementation or a DLP boundary. Review the path list before scanning; an agent can receive findings and filenames and may handle them under its own data policies. Do not authorize a root containing material the agent is not permitted to review. The separate hosted service has no project filesystem tools.
+
+## 0.2.0 RC1 candidate additions
+
+The optional hosted batch planner accepts caller-authorized public or sanitized synthetic relative paths and byte sizes only. Filenames may themselves be sensitive; do not send private paths. It does not read file contents, access the filesystem or retain planning history in application storage. Run `plan-hosted` locally to avoid transfer. The local `scan-project --osv` command reads an explicitly selected advisory file and selected lockfiles in memory, without network access. The same connected-client and infrastructure policy caveats apply.

@@ -20,8 +20,8 @@ const help=[
  'ZazaGuard by BuildWithZaza | '+VERSION,'',
  'scan [--markdown] FILE ...            Review selected project files (max 32)',
  'discover-project                     Preview eligible project files and exclusions',
- 'scan-project [--markdown] [--compact] [FILE ...]  Bounded fresh project scan (review discovery first)',
- 'scan .                               Alias for authorized current-project scan',
+ 'scan-project [--markdown] [--compact] [--osv OSV.json] [FILE ...]  Bounded fresh project scan (review discovery first)',
+ 'scan [--markdown] [--compact] .      Alias for authorized current-project scan',
  'plan-hosted MANIFEST.json             Local-only plan from public path/byte metadata',
  'audit LOCKFILE OSV.json                Compare a lockfile with supplied OSV records offline',
  'audit-online LOCKFILE [--allow-package-metadata]   Preview or authorize public OSV queries',
@@ -63,7 +63,17 @@ async function main([cmd='help',...args]){
  if(args.length===1&&['--help','-h'].includes(args[0]))return print(help);
  if(['scan','scan-project','discover-project','plan-hosted','doctor','audit','audit-online','inventory','audit-inventory'].includes(cmd)&&args[0]==='--json')args.shift();
  if(cmd==='discover-project'&&!args.length)return print(await discoverProject(root));
- if(cmd==='scan-project'||cmd==='scan'&&(args.length===1&&args[0]==='.'||args.length===2&&args[0]==='--markdown'&&args[1]==='.')){const md=args[0]==='--markdown';if(md)args.shift();const compact=args[0]==='--compact';if(compact)args.shift();if(cmd==='scan')args=[];const r=await scanProject(root,args.length?{scope:'files',files:args}:{scope:'project'});const output=compact?{...compactProject(r),coverage:r.coverage}:r;print(md?markdownReport(output):output);if(!r.coverage.length)process.exitCode=2;return;}
+ const projectAlias=cmd==='scan'&&args.at(-1)==='.'&&args.slice(0,-1).every(a=>['--markdown','--compact'].includes(a))&&new Set(args).size===args.length;
+ if(cmd==='scan-project'||projectAlias){
+  const md=args[0]==='--markdown';if(md)args.shift();
+  const compact=args[0]==='--compact';if(compact)args.shift();
+  let osvPath;
+  if(cmd==='scan-project'&&args[0]==='--osv'){args.shift();osvPath=args.shift();if(!osvPath)throw Error('Supply an OSV JSON path.');}
+  if(projectAlias){if(args.length!==1||args[0]!=='.')throw Error('Use scan [--markdown] [--compact] .');args=[];}
+  const r=await scanProject(root,args.length?{scope:'files',files:args}:{scope:'project'},undefined,{osvPath});
+  const output=compact?{...compactProject(r),coverage:r.coverage}:r;
+  print(md?markdownReport(output):output);if(!r.coverage.length)process.exitCode=2;return;
+ }
  if(cmd==='plan-hosted'&&args.length===1&&args[0].endsWith('.json')){const input=await readSelected(root,args,{maxBytes:16384});if(input.skipped.length||input.files.length!==1)throw Error('Select a readable metadata JSON manifest.');return print(suggestBatches(json(input.files[0].text)));}
  if(cmd==='--version')return print(VERSION);
  if(cmd==='doctor'&&(!args.length||args.length===1&&args[0]==='--project')){const ok=sample('mcp').findings[0]?.id==='MCP-002';print({engine:ok?'pass':'failed',...(args.length?{project:await projectDiagnostics(root)}:{}),node:process.version,runtimeSecurity:runtimePolicy(),network:'unused',clientConnections:'not tested',projectMode:'Run discover-project for eligible files. Ask the connected client for get_capabilities and inspect_selected; doctor does not prove client connectivity.'});if(!ok)process.exitCode=1;return;}

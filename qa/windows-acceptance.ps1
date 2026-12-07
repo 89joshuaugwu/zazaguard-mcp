@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$ExpectedSHA256
 )
 $ErrorActionPreference = 'Stop'
+$expectedVersion = (Get-Content (Join-Path $PSScriptRoot '../package.json') -Raw | ConvertFrom-Json).version
 $archive = (Resolve-Path -LiteralPath $Tarball).Path
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Archive checksum mismatch' }
 $tempRoot = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
@@ -15,7 +16,7 @@ try {
     Set-Location project
     Set-Content -LiteralPath logger.ts -Value 'console.log(request.email);' -Encoding ascii
     $version = & $cli --version
-    if ($LASTEXITCODE -or $version -ne '0.1.0') { throw 'Unexpected CLI version' }
+    if ($LASTEXITCODE -or $version -ne $expectedVersion) { throw 'Unexpected CLI version' }
     & $cli setup --project-scan codex,claude-code,skill logger.ts
     if ($LASTEXITCODE) { throw 'Project setup failed' }
     $doctor = (& $cli doctor --project | ConvertFrom-Json)

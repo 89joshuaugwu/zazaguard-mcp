@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.2.0-rc.1 (development candidate; not published)
+
+- Add contextual authorization/payment review, explicit potential impact and rule-specific false-positive guidance while preserving high-risk observations.
+- Group related message grants, product evidence and payment writes in compact reports without dropping original full-mode findings; improve Markdown evidence and hosted coverage reporting.
+- Add metadata-only hosted batch suggestions behind the existing public-scan gate, plus local planning without network. Keep original transport, source and quota limits.
+- Add current-project CLI alias and optional bounded offline matching with supplied OSV records; retain strict local authorization and separate advisory coverage.
+- Keep 55 rule IDs and zero runtime dependencies. Candidate requires CI and independent review before release or deployment.
+
 ## 0.1.0 (production release)
 
 - Promote the reviewed RC4 implementation to the first stable package version; no detection or filesystem logic changes for this promotion.
