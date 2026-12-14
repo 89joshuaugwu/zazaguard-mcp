@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.2.2 (source candidate)
+
+- Rank findings before enforcing the existing 160 local and 80 public result caps. Include per-rule and per-severity omission counts. Share one selection across project batches and correlation.
+- Keep every retained test credential location in compact directory groups. Report partial results prominently in Markdown and support opt-in `--strict` CI exits.
+- Reconcile supplied advisory checks with scan coverage. Keep failed, incomplete and omitted checks visible.
+- Accept CRLF/LF local file lists and a conservative root ignore wildcard with a matching .gitkeep exception. Return actionable, redacted selection errors through MCP.
+- Keep 55 rules, the existing local and hosted tool sets, offline defaults, owner-controlled scope and zero runtime dependencies. No additional network requests.
+
 ## 0.2.1 (stable source promotion; verify registry and deployment separately)
 
 - Advertise official MCP title, website and bounded embedded PNG icon for clients supporting native metadata; no external fetch or app branding mutation.

@@ -14,6 +14,16 @@ test('bundle executes in workerd with the native rate-limit binding',async()=>{
   const scanRes=await runtime.dispatchFetch(origin+'/mcp',{method:'POST',headers:scanHeaders,body:JSON.stringify(payload)});
   assert.equal(scanRes.status,200);assert.equal(scanRes.headers.get('cache-control'),'no-store');
   assert.equal(JSON.parse((await scanRes.json()).result.content[0].text).findings[0].id,'DB-001');
+  const overflow={...payload,params:{...payload.params,arguments:{dataClassification:'public-or-synthetic',files:[
+   {path:'inventory.ts',content:'// RSA\n'.repeat(80)},
+   {path:'site.ts',content:"const password = 'fixture-only';"}
+  ]}}};
+  const limited=await runtime.dispatchFetch(origin+'/mcp',{method:'POST',headers:scanHeaders,body:JSON.stringify(overflow)});
+  assert.equal(limited.status,200);
+  const report=JSON.parse((await limited.json()).result.content[0].text);
+  assert.equal(report.findings[0].id,'SEC-002');
+  assert.equal(report.findingSummary.omittedBySeverity.info,1);
+  assert.equal(report.selectionStatus,'partial');
   const bad=await runtime.dispatchFetch(origin+'/mcp',{method:'POST',headers:{...headers,Origin:'https://another.example'},body:JSON.stringify(msg)});assert.equal(bad.status,403);
  }finally{await runtime.dispose();}
 });

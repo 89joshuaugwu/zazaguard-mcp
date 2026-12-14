@@ -2,7 +2,7 @@
 
 ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Source version 0.2.1** · Verify the npm registry before installing a pinned version · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
+**Source version 0.2.2** · Verify the npm registry before installing a pinned version · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
@@ -19,7 +19,7 @@ zazaguard doctor
 zazaguard sample mcp
 ```
 
-For a reproducible 0.2.1 installation after registry publication (use the previously published 0.2.0 until the registry confirms 0.2.1):
+The last pinned release before this source update was 0.2.1. Verify the registry before choosing a newer pin.
 
 ```sh
 npm install -g zazaguard@0.2.1 --ignore-scripts
@@ -29,11 +29,11 @@ On Windows PowerShell, use `npm.cmd` and `zazaguard.cmd` if script execution pol
 
 ### Install from local source
 
-From a checkout of the exact approved 0.2.1 source commit, run:
+From a checkout of the reviewed 0.2.2 source commit, run the following commands.
 
 ```sh
 npm pack --ignore-scripts
-npm install -g --offline ./zazaguard-0.2.1.tgz --ignore-scripts
+npm install -g --offline ./zazaguard-0.2.2.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -71,6 +71,31 @@ If setup preserved an existing shared config or uninstall reports edits, remove 
 | Local MCP, stdio | Public rules and examples plus an owner-configured, redacted report snapshot. Optional owner-authorized local project discovery and fresh bounded scans; no arbitrary roots. Hosted tools never get filesystem access. |
 | Hosted MCP, Streamable HTTP | Public catalog, explanation, examples, capabilities and separately enabled bounded public-only scanning and supplied-advisory matching. Self-hosted default disabled. |
 | Marketing website | Separate responsive Next.js static export with installation guide, examples and privacy policy. |
+
+## Reliable scan results in 0.2.2
+
+Review `selectionStatus` first. A partial report can still show complete file coverage if the output limit removed evidence. `findingSummary` separates retained observations from counts omitted by severity and rule. An analysis limit means additional matches may be unknown. Full mode returns the retained observations. Compact mode groups test-directory SEC-002 findings without reducing severity. Inspect every location, since the values can differ. On overflow the first medium application finding per file and rule can displace repeated test credentials after the first high one in that file. If a high finding is omitted, review smaller selections before making a release decision.
+
+```sh
+zazaguard discover-project
+zazaguard scan-project --strict --compact
+zazaguard scan-project --files-from selected.txt --markdown
+zazaguard scan --strict src/logger.ts
+```
+
+Use `--strict` on `scan`, `scan .` or `scan-project` to return these exit codes after printing the report.
+
+| Code | Meaning |
+| --- | --- |
+| 2 | Empty or incomplete selection, truncated evidence, invalid input or scan failure. This takes precedence over findings. |
+| 1 | Complete selected checks with high or critical evidence or a supplied project advisory match. |
+| 0 | Complete selected checks with no findings meeting that threshold. Review other findings and exclusions separately. |
+
+Without `--strict`, ordinary findings and partially successful scans keep exit 0. An empty or invalid scan exits 2. A selected lockfile without advisory comparison is incomplete. Use `scan-project --osv advisories.json` for a supplied local dataset. Confirm its freshness and inspect advisory omissions independently.
+
+For `--files-from`, review the list before use. Supply a project-relative UTF-8 file up to 64 KiB with one eligible relative path per line, using forward slashes. LF, Windows CRLF and a UTF-8 BOM work. Blank lines are ignored. An empty list fails. Do not mix a list with positional paths. Explicit-only configurations require separate selection by name. No file-list path is accepted through MCP.
+
+Root ignore rules now accept `backups/*` with `!backups/.gitkeep`. Other negations, nested ignores and complex patterns still require explicit review. In local MCP, check `selectionReasons` during discovery and `error.data.reason` after a rejected selection.
 
 ## Audit dependencies
 
@@ -128,7 +153,7 @@ const report = analyze([{ name: 'logger.ts', text: 'console.log(request.email);'
 console.log(report.findings[0].id); // PRIV-001
 ```
 
-From source use ./lib/engine.mjs. Dependency matching is exported as zazaguard/audit. Reports default to JSON; use zazaguard scan --markdown FILE ... for a text-only Markdown summary. Stdout is reserved for results or the MCP transport. Errors use stderr. Invalid input and entirely unreadable selections exit 2. Ordinary findings use exit 0. In CI inspect both findings and skipped. Do not treat the exit code as a security verdict.
+From source use ./lib/engine.mjs. Dependency matching is exported as zazaguard/audit. Reports default to JSON; use zazaguard scan --markdown FILE ... for a text-only Markdown summary. Stdout is reserved for results or the MCP transport. Errors use stderr. Invalid input and entirely unreadable selections exit 2. By default ordinary findings use exit 0. In CI use the optional strict mode described above and inspect findings and skipped checks. Do not treat the exit code as a security verdict.
 
 ## More information
 
