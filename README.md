@@ -74,7 +74,7 @@ If setup preserved an existing shared config or uninstall reports edits, remove 
 
 ## Reliable scan results in 0.2.2
 
-Review `selectionStatus` first. A partial report can still show complete file coverage if the output limit removed evidence. `findingSummary` separates retained observations from counts omitted by severity and rule. An analysis limit means additional matches may be unknown. Full mode returns the retained observations. Compact mode groups test-directory SEC-002 findings without reducing severity. Inspect every location, since the values can differ.
+Review `selectionStatus` first. A partial report can still show complete file coverage if the output limit removed evidence. `findingSummary` separates retained observations from counts omitted by severity and rule. An analysis limit means additional matches may be unknown. Full mode returns the retained observations. Compact mode groups test-directory SEC-002 findings without reducing severity. Inspect every location, since the values can differ. On overflow the first medium application finding per file and rule can displace repeated test credentials after the first high one in that file. If a high finding is omitted, review smaller selections before making a release decision.
 
 ```sh
 zazaguard discover-project

@@ -263,3 +263,34 @@ test('stdio startup snapshot distinguishes a partial supplied comparison from a 
   assert.ok(!r.skipped.some(x=>x.reason.startsWith('Advisory matching requires')));
  }
 });
+
+test('one noisy test file cannot hide a distinct medium application finding at either cap',async t=>{
+ const {root,put}=await fixture(t);
+ const app=file('z.ts','console.log(request.email);');
+ const repeated=n=>file('a.test.ts',(marker.text+'\n').repeat(n));
+ await put(repeated(160).name,repeated(160).text);await put(app.name,app.text);
+ for(const reverse of [false,true]){
+  const inputs=n=>reverse?[app,repeated(n)]:[repeated(n),app];
+  const local=await scanProject(root,choose(...inputs(160).map(f=>f.name)));
+  const publicReport=scanPublic(hosted(inputs(80)));
+  for(const [limit,r] of [[160,compactProject(local)],[80,publicReport]]){
+   assert.equal(r.selectionStatus,'partial');assert.equal(r.issueCount,2);
+   assert.equal(r.occurrenceCount,limit);assert.equal(r.findings[0].id,'SEC-002');
+   assert.equal(r.findings[0].severity,'high');assert.equal(r.findings[0].occurrences,limit-1);
+   assert.equal(r.findings[1].id,'PRIV-001');
+   assert.deepEqual(r.findingSummary.omittedBySeverity,{high:1});
+   assert.deepEqual(r.findingSummary.omittedByRule,{'SEC-002':1});
+   assert.ok(!JSON.stringify(r).includes('fixture-only'));
+  }
+ }
+});
+test('a first test marker always outranks medium findings and medium repeats cannot crowd out test evidence',()=>{
+ const repeated=file('test/a.ts',(marker.text+'\n').repeat(3));
+ const app=file('app.ts','console.log(request.email);\n'.repeat(300));
+ const first=analyze([app,repeated],{findingLimit:1});
+ assert.equal(first.findings[0].id,'SEC-002');
+ const ranked=analyze([app,repeated],{findingLimit:4});
+ assert.deepEqual(ranked.findings.map(f=>f.id),['SEC-002','PRIV-001','SEC-002','SEC-002']);
+ assert.equal(ranked.findingSummary.omittedBySeverity.high,undefined);
+ assert.equal(ranked.findingSummary.omittedBySeverity.medium,299);
+});
