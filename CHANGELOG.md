@@ -1,6 +1,6 @@
 # Release notes
 
-## 0.2.2 (source candidate)
+## 0.2.2
 
 - Rank findings before enforcing the existing 160 local and 80 public result caps. Include per-rule and per-severity omission counts. Share one selection across project batches and correlation.
 - Keep every retained test credential location in compact directory groups. Report partial results prominently in Markdown and support opt-in `--strict` CI exits.

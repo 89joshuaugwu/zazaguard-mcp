@@ -19,10 +19,10 @@ zazaguard doctor
 zazaguard sample mcp
 ```
 
-The last pinned release before this source update was 0.2.1. Verify the registry before choosing a newer pin.
+To pin this version, first confirm that the [npm versions list](https://www.npmjs.com/package/zazaguard?activeTab=versions) includes 0.2.2. Until then, use the stable command above or install from local source.
 
 ```sh
-npm install -g zazaguard@0.2.1 --ignore-scripts
+npm install -g zazaguard@0.2.2 --ignore-scripts
 ```
 
 On Windows PowerShell, use `npm.cmd` and `zazaguard.cmd` if script execution policy blocks the PowerShell shims. Use a stable installation path because project launchers record the executable location.
