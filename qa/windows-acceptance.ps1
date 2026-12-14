@@ -28,9 +28,15 @@ try {
     if ($LASTEXITCODE -or $reply.error) { throw 'Local MCP call failed' }
     $result = $reply.result.content[0].text | ConvertFrom-Json
     if ($result.detail -ne 'compact' -or $result.findings.id -notcontains 'PRIV-001') { throw 'Unexpected local MCP result' }
+    [IO.File]::WriteAllText((Join-Path (Get-Location).Path 'selection.txt'), "logger.ts`r`n", [Text.UTF8Encoding]::new($true))
+    $listed = (& $cli scan-project --files-from selection.txt --strict | ConvertFrom-Json)
+    if ($LASTEXITCODE -ne 0 -or $listed.scannedFiles -ne 1 -or $listed.selectionStatus -ne 'selected-checks-complete') { throw 'CRLF list failed' }
+    [IO.File]::WriteAllText((Join-Path (Get-Location).Path 'inventory.ts'), ("// RSA`r`n" * 160))
+    $partial = (& $cli scan-project --strict inventory.ts logger.ts | ConvertFrom-Json)
+    if ($LASTEXITCODE -ne 2 -or $partial.findings[0].id -ne 'PRIV-001' -or $partial.findingSummary.omittedBySeverity.info -ne 1) { throw 'Strict priority reporting failed' }
     & $cli uninstall codex,claude-code,skill
     if ($LASTEXITCODE -or (Test-Path .mcp.json) -or (Test-Path .codex/config.toml) -or (Test-Path .agents/skills/zazaguard-review/SKILL.md)) { throw 'Uninstall failed' }
-    Write-Output 'PASS: exact archive, Windows command shim, setup, doctor, discovery, local MCP and uninstall'
+    Write-Output 'PASS: exact archive, Windows command shim, setup, doctor, discovery, local MCP, CRLF, strict priority reporting and uninstall'
 } finally {
     Pop-Location
     Remove-Item -LiteralPath $tempRoot.FullName -Recurse -Force

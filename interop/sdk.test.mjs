@@ -49,6 +49,13 @@ test('official SDK scans a fresh authorized project and returns linked evidence'
   assert.equal((await call('get_capabilities')).snapshotFiles,0);
   assert.deepEqual((await call('discover_project')).files,['firestore.rules','shop.ts']);
   assert.ok((await call('scan_project',{scope:'project'})).findings.some(f=>f.id==='DB-007'));
+  await writeFile(join(root,'inventory.ts'),'// RSA\n'.repeat(160));
+  const limited=await call('scan_project',{scope:'project'});
+  assert.equal(limited.selectionStatus,'partial');
+  assert.equal(limited.evidenceTruncated,true);
+  assert.ok(limited.findings.some(f=>f.id==='DB-007'));
+  assert.ok(limited.findingSummary.omittedBySeverity.info>0);
+  await rm(join(root,'inventory.ts'));
   await writeFile(join(root,'shop.ts'),'const name=product.name;');
   assert.ok(!(await call('scan_project',{scope:'project'})).findings.some(f=>f.id==='DB-007'));
  }finally{await c.close();await rm(root,{recursive:true,force:true});}
