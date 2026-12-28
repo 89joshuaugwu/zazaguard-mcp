@@ -20,6 +20,6 @@ Version 0.2.0 batch planning is a metadata-only operation available under the ex
 
 0.2.1 planner estimates are not security boundaries or verified measurements. Raw size checks and the actual Worker request cap remain enforced. Native identity metadata is a static self-reported PNG/title/website, not evidence of authenticity or authorization.
 
-## Candidate comparison safety
+## Baseline comparison safety
 
 Treat supplied baselines, advisory caches and agent manifests as untrusted input. Accept a baseline for gating only from an owner-reviewed source. Restrict artifact and job-summary access. New-only comparisons do not replace a complete review. A changed scope, an expired handle, ambiguous repeated signals or incomplete coverage requires manual review. Keep all client trust prompts enabled.

@@ -2,7 +2,7 @@
 
 ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Development candidate 0.3.0-rc.1** · Verify the npm registry before installing a pinned version · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
+**ZazaGuard 0.3.0** · Verify the npm registry before installing a pinned version · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
@@ -19,21 +19,21 @@ zazaguard doctor
 zazaguard sample mcp
 ```
 
-To pin the previous stable version, first confirm that the [npm versions list](https://www.npmjs.com/package/zazaguard?activeTab=versions) includes 0.2.2. Until then, use the stable command above or install from local source.
+To install this exact version, first confirm that the [npm versions list](https://www.npmjs.com/package/zazaguard?activeTab=versions) includes 0.3.0. Until then, use the stable command above or install from local source.
 
 ```sh
-npm install -g zazaguard@0.2.2 --ignore-scripts
+npm install -g zazaguard@0.3.0 --ignore-scripts
 ```
 
 On Windows PowerShell, use `npm.cmd` and `zazaguard.cmd` if script execution policy blocks the PowerShell shims. Use a stable installation path because project launchers record the executable location.
 
 ### Install from local source
 
-From a checkout of the reviewed candidate source commit, run the following commands.
+From a checkout of the reviewed release commit, run the following commands.
 
 ```sh
 npm pack --ignore-scripts
-npm install -g --offline ./zazaguard-0.3.0-rc.1.tgz --ignore-scripts
+npm install -g --offline ./zazaguard-0.3.0.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -61,13 +61,14 @@ zazaguard uninstall claude-code,codex,skill,claude-skill
 
 If setup preserved an existing shared config or uninstall reports edits, remove only the ZazaGuard entry manually. Keep other servers and settings. After cleaning up all projects, run `npm uninstall -g zazaguard`.
 
-## Verify changes in the 0.3 candidate
+## Verify a change
 
-The npm commands above install the stable release. Use the local candidate archive for the following commands. Review the proposed paths first.
+Check that `zazaguard --version` reports 0.3.0. Choose an approved file and a fresh baseline filename. Compare the same selection after your edit.
 
 ~~~sh
 zazaguard discover-project
 zazaguard baseline create src/checkout.ts > before.json
+# Check the baseline exit code, then edit and review the file.
 zazaguard verify before.json src/checkout.ts
 zazaguard scan-project --strict --sarif src/checkout.ts
 ~~~
@@ -79,13 +80,13 @@ Local project mode adds scan_summary, get_finding, compare_scans and verify_fixe
 | Entry point | Capability |
 | --- | --- |
 | Reusable ECMAScript engine | analyze([{name,text}]), sample(name), rules and LIMITS. Works without filesystem or network imports. |
-| CLI | scan, audit, audit-online, sample, rules, doctor, setup, config, uninstall and serve. |
+| CLI | scan, discover-project, scan-project, baseline create, verify, agent-review, audit, audit-online, sample, rules, doctor, setup, config, uninstall and serve. |
 | Agent Skill | skills/zazaguard-review/SKILL.md guides scope, evidence review, remediation and re-checks. |
 | Local MCP, stdio | Public rules and examples plus an owner-configured, redacted report snapshot. Optional owner-authorized local project discovery and fresh bounded scans; no arbitrary roots. Hosted tools never get filesystem access. |
 | Hosted MCP, Streamable HTTP | Public catalog, explanation, examples, capabilities and separately enabled bounded public-only scanning and supplied-advisory matching. Self-hosted default disabled. |
 | Marketing website | Separate responsive Next.js static export with installation guide, examples and privacy policy. |
 
-## Reliable scan results in 0.2.2
+## Reliable scan results in 0.3.0
 
 Review `selectionStatus` first. A partial report can still show complete file coverage if the output limit removed evidence. `findingSummary` separates retained observations from counts omitted by severity and rule. An analysis limit means additional matches may be unknown. Full mode returns the retained observations. Compact mode groups test-directory SEC-002 findings without reducing severity. Inspect every location, since the values can differ. On overflow the first medium application finding per file and rule can displace repeated test credentials after the first high one in that file. If a high finding is omitted, review smaller selections before making a release decision.
 
