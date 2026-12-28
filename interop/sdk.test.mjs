@@ -66,6 +66,8 @@ test('official SDK scans a fresh authorized project and returns linked evidence'
   await writeFile(join(root,'shop.ts'),'const name=product.name;');
   const verified=await call('verify_fixes',{before:first.scanId,scope:'project'});
   assert.equal(verified.comparison.counts.noLongerObserved,1);
+  const [removed]=verified.comparison.beforeIndexes.noLongerObserved;
+  assert.equal((await call('get_finding',{scanId:first.scanId,index:removed})).finding.id,'DB-007');
   assert.deepEqual((await call('compare_scans',{before:first.scanId,after:verified.scanId})).comparison,verified.comparison);
   assert.ok(!(await call('scan_project',{scope:'project'})).findings.some(f=>f.id==='DB-007'));
  }finally{await c.close();await rm(root,{recursive:true,force:true});}

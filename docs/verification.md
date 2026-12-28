@@ -19,7 +19,7 @@ On Windows PowerShell 5.1 use UTF-8 explicitly. Check the command exit code befo
 ~~~powershell
 $review = zazaguard.cmd baseline create src/checkout.ts
 if ($LASTEXITCODE -ne 0) { throw 'Incomplete baseline' }
-$review | Set-Content -Encoding utf8 -NoClobber before.json
+$review | Out-File -LiteralPath before.json -Encoding utf8 -NoClobber -ErrorAction Stop
 zazaguard.cmd verify before.json src/checkout.ts
 ~~~
 
@@ -30,9 +30,9 @@ Baseline keys represent rule, path and non-source evidence metadata with a per-g
 - New and remaining observations count retained rule signals.
 - No longer observed means the earlier signal was absent from a comparable run. Verify the actual code path.
 - Unverified includes unmatched prior signals when the review is incomplete, coverage differs or equivalent duplicates remain.
-- Unmatched describes current signals when the runs are incomparable.
+- Unmatched describes current signals when the runs are incomparable or previous signals remain unverified.
 
-Verify exits 2 for incomplete or ambiguous comparisons, 1 for complete high or critical findings or advisory matches, and 0 otherwise. Non-strict comparisons still exit 2 when the runs are incomparable. The optional --new-only policy requires a comparison, keeps all findings visible and gates on newly observed priority signals. Do not use it to approve a change on its own. Baseline creation returns 2 for incomplete scans. A selected npm lock needs supplied advisory coverage. Separately label any source-only review.
+Verify exits 2 for incomplete or ambiguous comparisons, 1 for complete high or critical findings or advisory matches, and 0 otherwise. Non-strict comparisons still exit 2 when the runs are incomparable or previous signals remain unverified. The optional --new-only policy requires a comparison, keeps all findings visible and gates on newly observed priority signals. Do not use it to approve a change on its own. Baseline creation returns 2 for incomplete scans. A selected npm lock needs supplied advisory coverage. Separately label any source-only review.
 
 ## Review from an agent
 
@@ -43,6 +43,8 @@ Authorize project access only when required. The default snapshot server has fiv
 3. Pass scanId and a zero-based index to get_finding. Review the location and surrounding controls locally.
 4. After the edit call verify_fixes with before set to the original scanId and the same explicit scope. Or compare two existing snapshots with compare_scans and before and after IDs.
 5. If a handle expires, re-establish evidence. Never describe a missing snapshot as a fix.
+
+Use beforeIndexes with the original scan ID and afterIndexes with the later scan ID. Pass a listed index to get_finding to inspect the corresponding evidence. No source lines are cached.
 
 Each new tool returns a structured object and compatible JSON text. A stdio process keeps up to three redacted summaries with their retained findings, each for at most ten minutes of active service. Existing scan_project does not populate the cache. Stop the process to clear it. The server never writes baselines. Connected AI clients can receive findings and paths. Keep secrets and private projects off hosted tools.
 
@@ -64,7 +66,7 @@ Direct, transitive-or-workspace and unknown describe lockfile evidence, not prod
 
 ## GitHub Actions example
 
-After approval, use a trusted checkout with a locally installed, version-pinned ZazaGuard executable. Use an explicit, reviewed file list. Keep reports private. The example prints only an aggregate to the job summary and preserves the exit code. It never uploads SARIF. Do not execute untrusted pull request code with secrets or write permissions.
+After approval, set the repository variable ZAZAGUARD_COMMIT to the full reviewed toolkit commit SHA. The example uses a separate pinned checkout of the zero-dependency CLI and does not install project dependencies. Replace the two sample files with a selection controlled by the reviewer. Keep the workflow and the installed CLI outside the untrusted change. Keep reports private. The example prints only an aggregate to the job summary and preserves the exit code. It never uploads SARIF. Do not execute untrusted pull request code with secrets or write permissions.
 
 ~~~yaml
 name: Selected source review
@@ -75,8 +77,19 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
+      - name: Require an owner-selected commit
+        env:
+          REV: ${{ vars.ZAZAGUARD_COMMIT }}
+        run: '[[ "$REV" =~ ^[0-9a-f]{40}$ ]] || exit 2'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          path: subject
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: 89joshuaugwu/zazaguard-mcp
+          ref: ${{ vars.ZAZAGUARD_COMMIT }}
+          path: toolkit
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -85,11 +98,22 @@ jobs:
       - name: Review approved paths
         shell: bash
         run: |
-          # Pre-provision a reviewed CLI or install an approved pinned release.
-          command -v zazaguard >/dev/null || exit 2
+          cli="$GITHUB_WORKSPACE/toolkit/bin/zazaguard.mjs"
+          cd "$GITHUB_WORKSPACE/subject"
+          test "$(node "$cli" --version)" = 0.3.0-rc.1 || exit 2
           rc=0
-          zazaguard scan-project --strict --sarif --files-from selected.txt > "$RUNNER_TEMP/report.sarif" || rc=$?
-          echo "ZazaGuard selected source review exited $rc" >> "$GITHUB_STEP_SUMMARY"
+          node "$cli" scan-project --strict --sarif src/checkout.ts src/logger.ts > "$RUNNER_TEMP/report.sarif" || rc=$?
+          echo "### Selected source review (exit $rc)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ ! -s "$RUNNER_TEMP/report.sarif" ]]; then
+            echo "No report produced. Check selection and input diagnostics." >> "$GITHUB_STEP_SUMMARY"
+            exit 2
+          fi
+          node - "$RUNNER_TEMP/report.sarif" >> "$GITHUB_STEP_SUMMARY" <<'NODE' || exit 2
+          const report = JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8'));
+          const run = report.runs[0];
+          console.log('Retained observations:', run.results.length);
+          console.log('Complete:', run.invocations[0].executionSuccessful);
+          NODE
           exit "$rc"
 ~~~
 

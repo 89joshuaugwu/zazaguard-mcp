@@ -17,6 +17,15 @@ try {
     Set-Content -LiteralPath logger.ts -Value 'console.log(request.email);' -Encoding ascii
     $version = & $cli --version
     if ($LASTEXITCODE -or $version -ne $expectedVersion) { throw 'Unexpected CLI version' }
+    $review = & $cli baseline create logger.ts
+    if ($LASTEXITCODE) { throw 'Incomplete baseline' }
+    $review | Out-File -LiteralPath before.json -Encoding utf8 -NoClobber -ErrorAction Stop
+    $same = & $cli verify before.json logger.ts | ConvertFrom-Json
+    if ($LASTEXITCODE -or $same.comparison.counts.remaining -ne 1) { throw 'Baseline verification failed' }
+    Set-Content -LiteralPath check.ts -Value "const options = {rejectUnauthorized:false};" -Encoding ascii
+    $strict = & $cli scan check.ts --strict | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 1 -or $strict.findings.id -notcontains 'APP-001') { throw 'Trailing strict option failed' }
+    Remove-Item -LiteralPath check.ts, before.json
     & $cli setup --project-scan codex,claude-code,skill logger.ts
     if ($LASTEXITCODE) { throw 'Project setup failed' }
     $doctor = (& $cli doctor --project | ConvertFrom-Json)
@@ -36,7 +45,7 @@ try {
     if ($LASTEXITCODE -ne 2 -or $partial.findings[0].id -ne 'PRIV-001' -or $partial.findingSummary.omittedBySeverity.info -ne 1) { throw 'Strict priority reporting failed' }
     & $cli uninstall codex,claude-code,skill
     if ($LASTEXITCODE -or (Test-Path .mcp.json) -or (Test-Path .codex/config.toml) -or (Test-Path .agents/skills/zazaguard-review/SKILL.md)) { throw 'Uninstall failed' }
-    Write-Output 'PASS: exact archive, Windows command shim, setup, doctor, discovery, local MCP, CRLF, strict priority reporting and uninstall'
+    Write-Output 'PASS: exact archive, Windows command shim, baseline round trip, trailing strict option, setup, doctor, discovery, local MCP, CRLF, strict priority reporting and uninstall'
 } finally {
     Pop-Location
     Remove-Item -LiteralPath $tempRoot.FullName -Recurse -Force

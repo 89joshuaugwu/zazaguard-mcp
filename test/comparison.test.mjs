@@ -54,6 +54,25 @@ test('duplicate signals, version differences, truncation and project boundaries 
   assert.equal(c.comparable,false);assert.equal(c.noLongerObserved.length,0);assert.equal(c.unverified.length,2);
  }
 });
+test('ambiguous comparisons stay unverified in the CLI, Markdown and SARIF even with a Windows UTF-8 BOM',async t=>{
+ const {run,put}=await fixture(t);
+ await put('a.ts',risky+'\n'+risky);
+ const before=await run('baseline','create','a.ts');
+ await put('before.json','\ufeff'+JSON.stringify(before.output)+'\r\n');
+ await put('a.ts',risky);
+ for(const flags of [[],['--strict'],['--new-only']]){
+  const args=['a.ts','--compare','before.json',...flags];
+  const md=await run('scan-project',...args,'--markdown');
+  assert.equal(md.exitCode,2);
+  assert.match(md.output,/UNVERIFIED/);
+  const result=await run('scan-project',...args,'--sarif');
+  assert.equal(result.exitCode,2);
+  const first=result.output.runs[0];
+  assert.equal(first.invocations[0].executionSuccessful,false);
+  assert.equal(first.properties.comparison.unverified,1);
+  assert.equal(first.results.length,1);
+ }
+});
 test('SARIF preserves distinct locations, redacts content and marks incomplete output',()=>{
  const a=sarif(r(risky+'\n'+risky)),b=sarif(r('\n'+risky+'\n'+risky));
  const [first,second]=a.runs[0].results;
@@ -62,6 +81,26 @@ test('SARIF preserves distinct locations, redacts content and marks incomplete o
  assert.equal(first.locations[0].physicalLocation.artifactLocation.uri,'a%20b.ts');
  assert.doesNotMatch(JSON.stringify(a),/fixture-only/);
  assert.equal(sarif(r('x'.repeat(8193))).runs[0].invocations[0].executionSuccessful,false);
+});
+test('MCP comparisons refer back to the priority-sorted findings and preserve the selected reference at capacity',async t=>{
+ const {root,put}=await fixture(t);
+ const project=await localProject(root);
+ const selection={scope:'files',files:['a.ts']};
+ await put('a.ts','console.log(email);');
+ const {scanId:before}=await project.call('scan_summary',selection);
+ await project.call('scan_summary',selection);
+ await project.call('scan_summary',selection);
+ await put('a.ts','console.log(email);\n'+risky);
+ const b=await project.call('verify_fixes',{...selection,before});
+ assert.deepEqual(b.comparison.afterIndexes,{new:[0],remaining:[1],unmatched:[]});
+ const first=await project.call('get_finding',{scanId:b.scanId,index:0});
+ assert.equal(first.finding.severity,'high');
+ assert.deepEqual((await project.call('compare_scans',{before,after:b.scanId})).comparison,b.comparison);
+ await put('a.ts',risky);
+ const c=await project.call('verify_fixes',{...selection,before:b.scanId});
+ assert.deepEqual(c.comparison.beforeIndexes,{noLongerObserved:[1],unverified:[]});
+ const prior=await project.call('get_finding',{scanId:b.scanId,index:1});
+ assert.equal(prior.finding.id,'PRIV-001');
 });
 test('local review tools preserve every retained observation, expire, and never run on hosted or snapshot-only MCP',async t=>{
  const {root,put}=await fixture(t);
