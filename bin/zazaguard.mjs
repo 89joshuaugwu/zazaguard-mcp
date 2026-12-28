@@ -39,6 +39,8 @@ const help=[
  'sample mcp|privacy|quantum|database|payment|upload             Run an embedded fixture',
  'rules | doctor [--project] | --version',
  'JSON is the default report format. Use --json first for explicit JSON output.',
+ 'doctor --hosted                      Opt in to a network test of the official MCP with a built-in sample',
+ 'doctor --node-releases               Opt in to compare this Node release line against nodejs.org',
  'doctor --project                     Show local launcher modes, selected counts and limits',
  'setup [--project-scan] [CLIENT[,CLIENT]...] [FILE ...]  Install entries or Skills; opt in to local project tools',
  'uninstall [CLIENT[,CLIENT]...]         Remove only unchanged, managed entries',
@@ -82,7 +84,23 @@ async function main([cmd='help',...args]){
  if(cmd==='discover-project'&&!args.length)return print(await discoverProject(root));
  if(cmd==='plan-hosted'&&args.length===1&&args[0].endsWith('.json')){const input=await readSelected(root,args,{maxBytes:16384});if(input.skipped.length||input.files.length!==1)throw Error('Select a readable metadata JSON manifest.');return print(suggestBatches(json(input.files[0].text)));}
  if(cmd==='--version')return print(VERSION);
- if(cmd==='doctor'&&(!args.length||args.length===1&&args[0]==='--project')){const ok=sample('mcp').findings[0]?.id==='MCP-002';print({engine:ok?'pass':'failed',...(args.length?{project:await projectDiagnostics(root)}:{}),node:process.version,runtimeSecurity:runtimePolicy(),network:'unused',clientConnections:'not tested',projectMode:'Run discover-project for eligible files. Ask the connected client for get_capabilities and inspect_selected; doctor does not prove client connectivity.'});if(!ok)process.exitCode=1;return;}
+ if(cmd==='doctor'&&(!args.length||args.length===1&&['--project','--hosted','--node-releases'].includes(args[0]))){
+  const ok=sample('mcp').findings[0]?.id==='MCP-002';
+  const report={engine:ok?'pass':'failed',version:VERSION,node:process.version,runtimeSecurity:runtimePolicy(),network:'unused',clientConnections:'not tested'};
+  if(args[0]==='--project')report.project=await projectDiagnostics(root);
+  if(args[0]==='--hosted'||args[0]==='--node-releases'){
+   const {checkHosted,checkNodeReleases}=await import('../lib/connection-check.mjs');
+   const hosted=args[0]==='--hosted';
+   report.network=hosted?'official hosted MCP':'nodejs.org release index';
+   const result=hosted?await checkHosted():await checkNodeReleases();
+   report[hosted?'hosted':'nodeReleases']=result;
+   if(result.status!=='pass')process.exitCode=2;
+  }
+  report.projectMode='Ask your running client for get_capabilities. Only use discover_project after approving a local project. Doctor cannot verify a separate client session.';
+  print(report);
+  if(!ok)process.exitCode=1;
+  return;
+ }
  if(cmd==='sample'&&args.length===1)return print(sample(args[0]));
  if(cmd==='rules'&&!args.length)return print(rules);
  if(cmd==='inventory'&&args.length===1||cmd==='audit-inventory'&&args.length===2){

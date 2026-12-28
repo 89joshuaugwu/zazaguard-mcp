@@ -32,3 +32,7 @@ Version 0.2.2 adds an optional local CLI file list. Use a trusted, reviewed UTF-
 ## Local review in 0.3.0
 
 Local project review handles reference up to three redacted reports per stdio process for ten minutes each. No source text is cached by these tools. Client transcripts can persist independently. CLI baselines, SARIF and agent reviews are written to stdout. Keep saved copies private. Baselines include identifiers derived from relative file metadata, the root path and the supplied advisory dataset. Agent reviews include selected file paths, signal categories and digests of launcher, permission and tool metadata. Digests are not anonymization. Never send private reports to hosted tools.
+
+## Optional connection checks
+
+The offline doctor and project configuration check make no requests. The explicit CLI option `doctor --hosted` sends fixed protocol metadata, application identification, capability and tool requests, and the name of a built-in example to the official ZazaGuard Worker. The separate Python example sends initialization and capability requests only with `--hosted`. No local filenames, reports, tokens or source are included. A diagnostic can show an HTTP status and Cloudflare Ray ID. The optional `doctor --node-releases` downloads the public release index from nodejs.org and compares the installed version locally. Both services can receive IP addresses, client identification and connection timing. No automatic polling occurs.

@@ -1,6 +1,6 @@
-# Verify a change with ZazaGuard 0.3.0
+# Verify a change with ZazaGuard 0.3.1
 
-Use ZazaGuard 0.3.0 on a supported, patched Node LTS runtime. Test a local archive in a separate directory. Use only a project the owner approves.
+Use ZazaGuard 0.3.1 on a supported, patched Node LTS runtime. Test a local archive in a separate directory. Use only a project the owner approves.
 
 ## Compare a selected review
 
@@ -100,7 +100,7 @@ jobs:
         run: |
           cli="$GITHUB_WORKSPACE/toolkit/bin/zazaguard.mjs"
           cd "$GITHUB_WORKSPACE/subject"
-          test "$(node "$cli" --version)" = 0.3.0 || exit 2
+          test "$(node "$cli" --version)" = 0.3.1 || exit 2
           rc=0
           node "$cli" scan-project --strict --sarif src/checkout.ts src/logger.ts > "$RUNNER_TEMP/report.sarif" || rc=$?
           echo "### Selected source review (exit $rc)" >> "$GITHUB_STEP_SUMMARY"

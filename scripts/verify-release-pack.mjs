@@ -28,7 +28,7 @@ for (const file of pack.files) {
   if (file.path === 'bin/zazaguard.mjs') assert.ok(file.mode & 0o100, 'Packaged CLI must be executable');
   names.add(file.path);
 }
-for (const required of ['package.json','bin/zazaguard.mjs','lib/engine.mjs','lib/protocol.mjs','skills/zazaguard-review/SKILL.md','LICENSE','DISCLOSURE','SECURITY.md','PRIVACY.md']) assert.ok(names.has(required), 'Missing ' + required);
+for (const required of ['package.json','bin/zazaguard.mjs','lib/engine.mjs','lib/protocol.mjs','lib/connection-check.mjs','examples/hosted-check.py','docs/connection-checks.md','skills/zazaguard-review/SKILL.md','LICENSE','DISCLOSURE','SECURITY.md','PRIVACY.md']) assert.ok(names.has(required), 'Missing ' + required);
 const archive = path.resolve(directory, pack.filename);
 const bytes = fs.readFileSync(archive);
 const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64');

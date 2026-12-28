@@ -43,3 +43,7 @@ Compare the SHA-256 of the exact release archive with the supplied checksum. On 
 After setup, `zazaguard doctor --project` inspects only the recognized project launchers. A configured count of zero can be intentional with dynamic project mode. Confirm the actual mode in the connected client with `get_capabilities`, then inspect discovery and run a fresh selection. If project mode is off and the startup snapshot is empty, the client has reviewed zero files. Changing the launcher requires a client restart. A manual merge must preserve the generated executable, root and argument order.
 
 For fresh project review, see [the local tool walkthrough](verification.md). Check [Microsoft’s current configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) for native Copilot setup and trust. Existing VS Code launchers are preserved.
+
+## Check a hosted connection
+
+Use [the two-call test](connection-checks.md) in ChatGPT and Claude. A local installation and a remote connector have independent versions, permissions and network routes. The optional CLI check uses a built-in fixture. Do not test with project data.

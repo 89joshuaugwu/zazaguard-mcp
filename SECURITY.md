@@ -23,3 +23,7 @@ Version 0.2.0 batch planning is a metadata-only operation available under the ex
 ## Baseline comparison safety
 
 Treat supplied baselines, advisory caches and agent manifests as untrusted input. Accept a baseline for gating only from an owner-reviewed source. Restrict artifact and job-summary access. New-only comparisons do not replace a complete review. A changed scope, an expired handle, ambiguous repeated signals or incomplete coverage requires manual review. Keep all client trust prompts enabled.
+
+## Connectivity reports
+
+For Cloudflare 1010, include only the affected client, UTC time, status and Ray ID if available. Avoid private configuration and raw headers. Clients you control should identify themselves accurately. User-Agent is not an authorization mechanism. See [connection diagnostics](docs/connection-checks.md).
