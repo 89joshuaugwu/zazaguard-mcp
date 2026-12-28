@@ -46,7 +46,7 @@ Read the full stage list and public version list. A first release can return E40
 ```sh
 test "$(git rev-parse HEAD)" = "${EXPECTED_SOURCE_COMMIT:?set the reviewed main SHA}"
 bash scripts/release-preflight.sh "$PWD/release-check"
-TARBALL="$PWD/release-check/zazaguard-0.3.0.tgz"
+TARBALL="$PWD/release-check/zazaguard-0.3.1.tgz"
 printf '%s  %s\n' "${EXPECTED_SHA256:?set the reviewed SHA-256}" "$TARBALL" | sha256sum -c -
 ```
 
@@ -62,9 +62,9 @@ When the package supports a trusted publisher, configure npm for GitHub owner `8
 
 | Workflow input | Value to use |
 | --- | --- |
-| `expected_package_version` | `zazaguard@0.3.0` |
+| `expected_package_version` | `zazaguard@0.3.1` |
 | `expected_source_commit` | Full 40-character SHA of the reviewed commit on `main` |
-| `expected_sha256` | 64-character SHA-256 of `zazaguard-0.3.0.tgz` from the package job or the extracted `SHA256SUMS` |
+| `expected_sha256` | 64-character SHA-256 of `zazaguard-0.3.1.tgz` from the package job or the extracted `SHA256SUMS` |
 | `security_review_complete` | Select only after reviewing the full audit, CI and exact package contents |
 
 The GitHub artifact ZIP has a different digest from the npm tarball. If `main` changes, review the new commit and its package before staging.
@@ -73,7 +73,7 @@ The workflow verifies the commit and rebuilt archive, uses GitHub OIDC to reques
 
 ## Verify the staged bytes and approve publication
 
-Set STAGE_ID to npm’s returned ID. Review the stage details for `zazaguard@0.3.0`, public access, tag `latest`, publisher identity and any expected provenance. Download it into a fresh directory and compare with the authorized checksum.
+Set STAGE_ID to npm’s returned ID. Review the stage details for `zazaguard@0.3.1`, public access, tag `latest`, publisher identity and any expected provenance. Download it into a fresh directory and compare with the authorized checksum.
 
 ```sh
 npm stage view "${STAGE_ID:?set the actual stage ID}" --json
@@ -90,11 +90,29 @@ Only after **separate publication approval of the exact staged bytes**, run the 
 
 ```sh
 npm stage approve "$STAGE_ID" --registry=https://registry.npmjs.org/
-npm view zazaguard@0.3.0 dist.integrity dist.attestations contentPolicy --json
+npm view zazaguard@0.3.1 dist.integrity dist.attestations contentPolicy --json
 npm dist-tag ls zazaguard
 ```
 
-Compare the registry integrity with the preflight SHA-512 SRI and confirm `latest` points to 0.3.0. Update the website’s stable install and pinned version after those checks succeed. See [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+Compare the registry integrity with the preflight SHA-512 SRI and confirm `latest` points to 0.3.1. Update the website’s stable install and pinned version after those checks succeed. See [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/), [npm trust prerequisites](https://docs.npmjs.com/cli/commands/npm-trust/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+
+## If the owner already approved in the npm dashboard
+
+Approval publishes the version and removes it from pending stages. A lookup of that stage can now return E404. Do not submit a duplicate stage or approve again. If publication is uncertain, check the signed-in publisher, registry, pending stages and the public package first. A missing stage alone proves nothing.
+
+In a fresh directory, set EXPECTED_SHA256 to the previously reviewed digest, then check the published version.
+
+~~~sh
+set -eu
+npm view zazaguard@0.3.1 dist.integrity dist.attestations --json --registry=https://registry.npmjs.org/
+npm pack zazaguard@0.3.1 --ignore-scripts --registry=https://registry.npmjs.org/
+printf '%s  %s\n' "${EXPECTED_SHA256:?set the reviewed digest}" zazaguard-0.3.1.tgz | sha256sum -c -
+npm install --save-exact --ignore-scripts --registry=https://registry.npmjs.org/ zazaguard@0.3.1
+npm audit signatures --registry=https://registry.npmjs.org/
+npm dist-tag ls zazaguard --registry=https://registry.npmjs.org/
+~~~
+
+In PowerShell use `npm.cmd` and compare `(Get-FileHash .\zazaguard-0.3.1.tgz -Algorithm SHA256).Hash` with the reviewed SHA-256. Verify that the signed subject matches the archive, the source points to the approved main commit and the invocation identifies the trusted staging workflow. Stop on a mismatch. Run the [hosted checks](connection-checks.md) separately from publication.
 
 ## Remaining checks
 

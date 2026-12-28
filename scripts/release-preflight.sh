@@ -9,6 +9,7 @@ trap 'rm -rf -- "$work"' EXIT
 
 npm ci --ignore-scripts
 npm test
+python3 -I qa/hosted-example-test.py
 npm audit --audit-level=low
 npm pack --ignore-scripts --json --pack-destination "$out" > "$out/pack.json"
 node scripts/verify-release-pack.mjs "$out/pack.json" "$out"

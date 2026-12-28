@@ -49,3 +49,7 @@ The CLI reads an optional list through the same root and file checks as other se
 The Node-only comparison, agent-review, review-session and SARIF modules stay outside the Worker import graph. The four extra tools require both an authorized local project and a snapshot. Each retrieval checks the root identity. Handles refer only to in-process redacted results, expire after ten minutes and are evicted at three entries. The hosted Worker retains its stateless input and capability contract.
 
 CLI comparisons use metadata fingerprints, an engine version, selected coverage and an advisory dataset identifier. Missing evidence remains unverified. See [the verification contract](verification.md) for ambiguity, retention and strict CI semantics. A masked JS/TS handler subset checks payment controls before fulfillment. Named provider calls work outside payment paths. This still cannot establish semantic control flow.
+
+## Diagnostics in 0.3.1
+
+Only the CLI dynamically loads the network diagnostics for an explicit flag. Fixed endpoints, response limits, deadlines and a small output allowlist constrain these checks. The hosted probe validates both handshakes and refuses local or unexpected tools. The Node release comparison uses a separate request. Neither option is registered as an MCP tool. The Worker cannot influence a Cloudflare denial that occurs before dispatch. See [connection checks](connection-checks.md).

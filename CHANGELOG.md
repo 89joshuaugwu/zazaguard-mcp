@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.3.1
+
+- Added opt-in hosted connection checks for both MCP handshakes, hosted tool separation and a built-in example. Distinguish Cloudflare error 1010, plain 403, rate limits and protocol failures.
+- Added a Python client with descriptive identification and a separate, optional Node release comparison. Default scans and diagnostics remain offline.
+- Flagged disabled, mismatched and incomplete local launchers. Clarified managed connector testing and how to verify public npm bytes after approval. No new hosted tools, runtime dependencies or changes to detection rules.
+
 ## 0.3.0
 
 - Fixed misplaced CLI flags, masked local control checks, payment receiver and denial checks, repeated logging locations, URL-fragment false positives, Markdown coordinates and advisory summaries.
