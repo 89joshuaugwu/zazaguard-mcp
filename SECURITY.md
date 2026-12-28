@@ -19,3 +19,7 @@ Inspect the packed file list and checksum, review advisory data, test fresh inst
 Version 0.2.0 batch planning is a metadata-only operation available under the existing public-scan feature flag. It validates bounded public path/size inputs and rejects common sensitive filenames; it does not access files, fetch URLs or verify consent. Raw byte estimates are not a guarantee of JSON transport size. Local optional OSV comparison remains explicitly selected and bounded, and does not grant MCP new filesystem access or outbound lookup.
 
 0.2.1 planner estimates are not security boundaries or verified measurements. Raw size checks and the actual Worker request cap remain enforced. Native identity metadata is a static self-reported PNG/title/website, not evidence of authenticity or authorization.
+
+## Candidate comparison safety
+
+Treat supplied baselines, advisory caches and agent manifests as untrusted input. Accept a baseline for gating only from an owner-reviewed source. Restrict artifact and job-summary access. New-only comparisons do not replace a complete review. A changed scope, an expired handle, ambiguous repeated signals or incomplete coverage requires manual review. Keep all client trust prompts enabled.

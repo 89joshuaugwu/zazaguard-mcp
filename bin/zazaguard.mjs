@@ -9,6 +9,8 @@ import {lookup} from '../lib/online.mjs';
 import {clients,manual,config,manage} from '../lib/install.mjs';
 import {serve} from '../lib/stdio.mjs';
 import {inventoryFile,matchInventory} from '../lib/inventory.mjs';
+import {reviewAgents} from '../lib/agent-review.mjs';
+import {dataset} from '../lib/advisories.mjs';
 import {runScan} from '../lib/scan-cli.mjs';
 import {coverageStatus} from '../lib/findings.mjs';
 import {runtimePolicy} from '../lib/runtime-policy.mjs';
@@ -24,6 +26,11 @@ const help=[
  '  --files-from LIST   Local UTF-8 relative paths, one per line (LF or CRLF), 64 KiB maximum',
  '  --strict            Exit 2 for incomplete coverage, 1 for high/critical findings or advisory matches',
  'scan [--markdown] [--compact] [--strict] .      Alias for authorized current-project scan',
+ 'agent-review [--compare previous.json] FILE ...   Review explicitly approved config, SKILL.md or tools.json locally',
+ 'baseline create [PROJECT OPTIONS] > before.json    Save a local review baseline (JSON stdout)',
+ 'verify before.json [PROJECT OPTIONS]                Rescan the same selection and compare, strict exits',
+ 'scan-project --compare before.json [--new-only]    Compare without filtering out old findings',
+ '  --sarif              Local SARIF 2.1.0 output for scan, scan-project and verify',
  'plan-hosted MANIFEST.json             Local-only plan from public path/byte metadata',
  'audit LOCKFILE OSV.json                Compare a lockfile with supplied OSV records offline',
  'audit-online LOCKFILE [--allow-package-metadata]   Preview or authorize public OSV queries',
@@ -63,7 +70,11 @@ async function main([cmd='help',...args]){
  const root=await realpath('.');
  if(['help','--help','-h'].includes(cmd))return print(help);
  if(args.length===1&&['--help','-h'].includes(args[0]))return print(help);
- if(cmd==='scan'||cmd==='scan-project'){
+ if(cmd==='agent-review'){
+  const r=await reviewAgents(root,args);
+  print(r);if(r.partial)process.exitCode=2;return;
+ }
+ if(['scan','scan-project','baseline','verify'].includes(cmd)){
   const {output,exitCode}=await runScan(cmd,args,root);
   print(output);process.exitCode=exitCode;return;
  }
@@ -78,14 +89,14 @@ async function main([cmd='help',...args]){
   const s=await readSelected(root,args);if(s.skipped.length){print({findings:[],skipped:s.skipped});process.exitCode=2;return;}
   const i=inventoryFile(s.files[0].name,s.files[0].text);
   if(cmd==='inventory')return print(i);
-  const input=json(s.files[1].text);
-  return print(matchInventory(i,Array.isArray(input)?input:[input]));
+  const {records:input,freshness}=dataset(json(s.files[1].text));
+  return print({...matchInventory(i,Array.isArray(input)?input:[input]),freshness});
  }
  if(cmd==='audit'&&args.length===2 || cmd==='audit-online'&&(args.length===1||args.length===2&&args[1]==='--allow-package-metadata')){
   if(kindOf(args[0])!=='lock'||cmd==='audit'&&!args[1].endsWith('.json'))throw new Error('Select an npm lockfile and a valid advisory input.');
   const s=await readSelected(root,cmd==='audit'?args:[args[0]]);if(s.skipped.length){print({findings:[],skipped:s.skipped});process.exitCode=2;return;}
   const lock=json(s.files[0].text);
-  if(cmd==='audit')return print(audit(lock,json(s.files[1].text)));
+  if(cmd==='audit'){const {records,freshness}=dataset(json(s.files[1].text));return print({...audit(lock,records),freshness});}
   const result=await lookup(lock,args.length===2);print(result);if(result.mode==='online'&&!result.checked)process.exitCode=2;return;
  }
  if(cmd==='serve'){
@@ -103,9 +114,9 @@ async function main([cmd='help',...args]){
    const locks=selection.files.filter(f=>['lock','inventory'].includes(kindOf(f.name)));
    if(!locks.length)r.skipped.push({file:osv,reason:'No readable lockfile selected.'});
    if(data.files.length)for(const f of locks)try{
-    const records=json(data.files[0].text);
+    const {records,freshness}=dataset(json(data.files[0].text));
     const result=kindOf(f.name)==='lock'?audit(json(f.text),records):matchInventory(inventoryFile(f.name,f.text),Array.isArray(records)?records:[records]);
-    r.dependencyAudits.push({file:f.name,...result});
+    r.dependencyAudits.push({file:f.name,freshness,...result});
     r.skipped=r.skipped.filter(x=>x.file!==f.name||!x.reason.startsWith('Advisory matching requires'));
     if(result.skipped.length)r.skipped.push({file:f.name,reason:'Supplied advisory comparison incomplete. Review dependencyAudits.'});
    }catch{r.skipped.push({file:f.name,reason:'Unsupported or invalid advisory data or lockfile.'});}
