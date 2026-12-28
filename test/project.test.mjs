@@ -52,7 +52,7 @@ test('project tools are opt-in and never exposed by hosted dispatch',async t=>{
  assert.ok(dispatch(q('tools/call',args),snap).error);
  assert.equal(dispatch(q('tools/list'),null,{publicScan:true}).result.tools.length,7);
  const opts={localProject:project};
- assert.equal(dispatch(q('tools/list'),snap,opts).result.tools.length,7);
+ assert.equal(dispatch(q('tools/list'),snap,opts).result.tools.length,11);
  const caps=read(dispatch(q('tools/call',{name:'get_capabilities'}),snap,opts));
  assert.equal(caps.localProject,true);assert.equal(caps.snapshotFiles,0);assert.equal(caps.limits.files,32);
  assert.ok(read(await dispatch(q('tools/call',args),snap,opts)).findings.some(f=>f.id==='PRIV-001'));

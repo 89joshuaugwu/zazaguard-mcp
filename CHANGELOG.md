@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.3.0-rc.1 · development candidate
+
+- Fixed misplaced CLI flags, masked local control checks, payment receiver and denial checks, repeated logging locations, URL-fragment false positives, Markdown coordinates and advisory summaries.
+- Added root .env* ignore support, Vercel header evidence, targeted launcher diagnostics and native Copilot workspace configuration output.
+- Added offline baselines, strict verification, change comparisons, SARIF, local summary pages, finding retrieval and time-limited in-process review handles.
+- Added explicit agent asset inspection, dated advisory bundles, dependency relationship hints and fix boundaries. No runtime packages or new hosted tools.
+- This candidate is unpublished. See docs/verification.md for limitations and the review workflow.
+
 ## 0.2.2
 
 - Rank findings before enforcing the existing 160 local and 80 public result caps. Include per-rule and per-severity omission counts. Share one selection across project batches and correlation.

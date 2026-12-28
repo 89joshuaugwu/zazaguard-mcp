@@ -43,3 +43,9 @@ The heap holds at most 160 observations locally or 80 on hosted scans. Counts ar
 selectionStatus is the overall result for the selection. Check fileCoverage, checkCoverage and evidenceTruncated independently. Explicit-only configuration files remain outside a broad scan. An oversized, changed or unavailable discovery candidate makes a broad scan partial. An explicitly selected subset has its own coverage. Supplied OSV matching clears a pending check only for a successfully compared lock. dependencyAudit.coverage is partial on gaps or truncation.
 
 The CLI reads an optional list through the same root and file checks as other selected input, with a separate 64 KiB metadata limit. It does not interpret options or globs inside the list. The root ignore parser recognizes directory/* only for literal root-relative directories. A paired .gitkeep exception cannot expose other children. Other negations still need review. Discovery and the CLI never execute Git or project code.
+
+## 0.3 review boundary
+
+The Node-only comparison, agent-review, review-session and SARIF modules stay outside the Worker import graph. The four extra tools require both an authorized local project and a snapshot. Each retrieval checks the root identity. Handles refer only to in-process redacted results, expire after ten minutes and are evicted at three entries. The hosted Worker retains its stateless input and capability contract.
+
+CLI comparisons use metadata fingerprints, an engine version, selected coverage and an advisory dataset identifier. Missing evidence remains unverified. See [the verification contract](verification.md) for ambiguity, retention and strict CI semantics. A masked JS/TS handler subset checks payment controls before fulfillment. Named provider calls work outside payment paths. This still cannot establish semantic control flow.

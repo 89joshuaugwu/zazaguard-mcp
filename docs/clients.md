@@ -9,7 +9,8 @@ Install the stable CLI with `npm install -g zazaguard@latest --ignore-scripts`, 
 | Qwen Code | zazaguard setup qwen | .qwen/settings.json |
 | Codex CLI or IDE | zazaguard setup codex,skill | Trusted project .codex/config.toml and .agents/skills |
 | Cursor | zazaguard setup cursor | .cursor/mcp.json |
-| GitHub Copilot in VS Code | zazaguard setup vscode | .vscode/mcp.json |
+| GitHub Copilot native workspace | zazaguard config copilot-workspace | Review and manually merge mcpServers.zazaguard in the root .mcp.json. Check for a shared Claude Code entry first. |
+| VS Code editor-managed compatibility | zazaguard setup vscode | .vscode/mcp.json |
 | Copilot CLI | zazaguard config copilot-cli | Merge mcpServers.zazaguard into active CLI config, typically ~/.copilot/mcp-config.json |
 | Claude Desktop | zazaguard config claude-desktop | Merge into desktop MCP config, commonly %APPDATA%/Claude/claude_desktop_config.json on Windows or ~/Library/Application Support/Claude/claude_desktop_config.json on macOS |
 | Windsurf | zazaguard config windsurf | User MCP settings, commonly ~/.codeium/windsurf/mcp_config.json in the classic client |
@@ -40,3 +41,5 @@ For Claude Code and Codex run `zazaguard setup --project-scan claude-code,codex,
 Compare the SHA-256 of the exact release archive with the supplied checksum. On Windows run `Get-FileHash .\zazaguard-0.1.0.tgz -Algorithm SHA256`. On Linux run `sha256sum -c SHA256SUMS` beside the tarball. On macOS use `shasum -a 256 -c SHA256SUMS`. Install with `npm install --global --offline --ignore-scripts ./zazaguard-0.1.0.tgz`. Run `zazaguard --version` before setup. In PowerShell, `zazaguard.cmd` invokes the installed Windows command shim.
 
 After setup, `zazaguard doctor --project` inspects only the recognized project launchers. A configured count of zero can be intentional with dynamic project mode. Confirm the actual mode in the connected client with `get_capabilities`, then inspect discovery and run a fresh selection. If project mode is off and the startup snapshot is empty, the client has reviewed zero files. Changing the launcher requires a client restart. A manual merge must preserve the generated executable, root and argument order.
+
+For fresh project review, see [the local tool walkthrough](verification.md). Check [Microsoft’s current configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) for native Copilot setup and trust. Existing VS Code launchers are preserved.

@@ -2,7 +2,7 @@
 
 ZazaGuard reviews explicitly selected or owner-authorized project application files, AI and MCP settings, npm dependency evidence and cryptographic algorithm references. Its deterministic engine works offline and has zero runtime package dependencies. It returns a reproducible observation, its location, an evidence class and a suggested verification step. No model, paid AI API or account is required.
 
-**Source version 0.2.2** · Verify the npm registry before installing a pinned version · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
+**Development candidate 0.3.0-rc.1** · Verify the npm registry before installing a pinned version · MIT license · Node.js 22.14 or newer. Website: https://zazaguard.vercel.app. [Official npm package](https://www.npmjs.com/package/zazaguard) · Published by `buildwithzaza`.
 
 ZazaGuard is declared dual-use under npm’s security research policy. Anyone with access to a project can use its findings to locate weaknesses. Review only authorized material. The [package disclosure](DISCLOSURE) describes its capabilities, data flows and limitations.
 
@@ -19,7 +19,7 @@ zazaguard doctor
 zazaguard sample mcp
 ```
 
-To pin this version, first confirm that the [npm versions list](https://www.npmjs.com/package/zazaguard?activeTab=versions) includes 0.2.2. Until then, use the stable command above or install from local source.
+To pin the previous stable version, first confirm that the [npm versions list](https://www.npmjs.com/package/zazaguard?activeTab=versions) includes 0.2.2. Until then, use the stable command above or install from local source.
 
 ```sh
 npm install -g zazaguard@0.2.2 --ignore-scripts
@@ -29,11 +29,11 @@ On Windows PowerShell, use `npm.cmd` and `zazaguard.cmd` if script execution pol
 
 ### Install from local source
 
-From a checkout of the reviewed 0.2.2 source commit, run the following commands.
+From a checkout of the reviewed candidate source commit, run the following commands.
 
 ```sh
 npm pack --ignore-scripts
-npm install -g --offline ./zazaguard-0.2.2.tgz --ignore-scripts
+npm install -g --offline ./zazaguard-0.3.0-rc.1.tgz --ignore-scripts
 zazaguard doctor
 ```
 
@@ -60,6 +60,19 @@ zazaguard uninstall claude-code,codex,skill,claude-skill
 ```
 
 If setup preserved an existing shared config or uninstall reports edits, remove only the ZazaGuard entry manually. Keep other servers and settings. After cleaning up all projects, run `npm uninstall -g zazaguard`.
+
+## Verify changes in the 0.3 candidate
+
+The npm commands above install the stable release. Use the local candidate archive for the following commands. Review the proposed paths first.
+
+~~~sh
+zazaguard discover-project
+zazaguard baseline create src/checkout.ts > before.json
+zazaguard verify before.json src/checkout.ts
+zazaguard scan-project --strict --sarif src/checkout.ts
+~~~
+
+Local project mode adds scan_summary, get_finding, compare_scans and verify_fixes. Review redacted snapshots on demand. The hosted server keeps its existing public-only capabilities. The CLI adds selected agent-asset review, dated offline advisory bundles and optional comparison policies. See [verification, CI and privacy guidance](docs/verification.md) before using saved evidence.
 
 ## Components
 

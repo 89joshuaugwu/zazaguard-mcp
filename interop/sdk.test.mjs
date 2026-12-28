@@ -49,6 +49,13 @@ test('official SDK scans a fresh authorized project and returns linked evidence'
   assert.equal((await call('get_capabilities')).snapshotFiles,0);
   assert.deepEqual((await call('discover_project')).files,['firestore.rules','shop.ts']);
   assert.ok((await call('scan_project',{scope:'project'})).findings.some(f=>f.id==='DB-007'));
+  const tools=await c.listTools();
+  assert.equal(tools.tools.length,11);
+  const reply=await c.callTool({name:'scan_summary',arguments:{scope:'project'}});
+  const first=reply.structuredContent;
+  assert.deepEqual(first,JSON.parse(reply.content[0].text));
+  const row=await call('get_finding',{scanId:first.scanId,index:0});
+  assert.equal(row.finding.id,first.findings[0].id);
   await writeFile(join(root,'inventory.ts'),'// RSA\n'.repeat(160));
   const limited=await call('scan_project',{scope:'project'});
   assert.equal(limited.selectionStatus,'partial');
@@ -57,6 +64,9 @@ test('official SDK scans a fresh authorized project and returns linked evidence'
   assert.ok(limited.findingSummary.omittedBySeverity.info>0);
   await rm(join(root,'inventory.ts'));
   await writeFile(join(root,'shop.ts'),'const name=product.name;');
+  const verified=await call('verify_fixes',{before:first.scanId,scope:'project'});
+  assert.equal(verified.comparison.counts.noLongerObserved,1);
+  assert.deepEqual((await call('compare_scans',{before:first.scanId,after:verified.scanId})).comparison,verified.comparison);
   assert.ok(!(await call('scan_project',{scope:'project'})).findings.some(f=>f.id==='DB-007'));
  }finally{await c.close();await rm(root,{recursive:true,force:true});}
 });
