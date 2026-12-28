@@ -29,6 +29,6 @@ The optional hosted batch planner accepts caller-authorized public or sanitized 
 
 Version 0.2.2 adds an optional local CLI file list. Use a trusted, reviewed UTF-8 list of eligible project paths. The list stays local and cannot select explicit-only agent configurations. The report may identify individual file locations within a grouped review. The connected client can receive these locations, aggregate omission counts and fixed diagnostic codes.
 
-## 0.3 candidate
+## Local review in 0.3.0
 
 Local project review handles reference up to three redacted reports per stdio process for ten minutes each. No source text is cached by these tools. Client transcripts can persist independently. CLI baselines, SARIF and agent reviews are written to stdout. Keep saved copies private. Baselines include identifiers derived from relative file metadata, the root path and the supplied advisory dataset. Agent reviews include selected file paths, signal categories and digests of launcher, permission and tool metadata. Digests are not anonymization. Never send private reports to hosted tools.
