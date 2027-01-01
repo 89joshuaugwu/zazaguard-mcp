@@ -4,7 +4,7 @@ This runbook covers release checks and owner actions. See the [independent RC2 r
 
 ## Keep the existing public Worker online
 
-The repository root for Workers Builds is worker/. The existing live endpoint is https://zazaguard-mcp.joshuaugwu89.workers.dev/mcp. The default worker/wrangler.jsonc must remain disabled for third-party checkouts. The tracked worker/wrangler.production.jsonc matches the owner's existing dashboard configuration, including the rate limiter, no preview URLs and no observability export.
+The repository root for Workers Builds is worker/. The existing live endpoint is https://zazaguard-mcp.joshuaugwu89.workers.dev/mcp, and the same Worker answers on https://guard-mcp.buildwithzaza.com/mcp. Keep both. The Worker refuses any address missing from MCP_ORIGIN, so add a new one there as well as under routes. The default worker/wrangler.jsonc must remain disabled for third-party checkouts. The tracked worker/wrangler.production.jsonc matches the owner's existing dashboard configuration, including the rate limiter, no preview URLs and no observability export.
 
 The official Worker already uses a reviewed automatic production deploy command. Require the protected main-branch checks before merging, and preserve the production command:
 

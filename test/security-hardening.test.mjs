@@ -28,3 +28,12 @@ test('malformed JSON, query parameters and limiter failure are rejected',async()
  assert.equal((await worker.fetch(make('?x=1'),env)).status,404);
  assert.equal((await worker.fetch(make(),{...env,RATE_LIMITER:{limit:async()=>{throw Error('test')}}})).status,503);
 });
+test('the hosted endpoint answers on every listed address and refuses any other',async()=>{
+ const own='https://guard-mcp.example',both={...env,MCP_ORIGIN:[origin,own]};
+ const status=async(address,extra={})=>(await worker.fetch(new Request(address+'/mcp',{method:'POST',headers:{...headers,...extra},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})}),both)).status;
+ assert.equal(await status(origin),200);
+ assert.equal(await status(own),200);
+ assert.equal(await status(own,{Origin:own}),200);
+ assert.equal(await status('https://else.example'),403);
+ assert.equal(await status(own,{Origin:origin}),403);
+});

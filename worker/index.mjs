@@ -16,7 +16,7 @@ function headerValue(value){
 export default {async fetch(request,env){
  const url=new URL(request.url),h=request.headers;
  if(url.pathname!=='/mcp'||url.search||env.PUBLIC_MCP!=='on')return reply(404,null);
- if(url.protocol!=='https:'||url.origin!==env.MCP_ORIGIN||h.has('origin')&&h.get('origin')!==env.MCP_ORIGIN)return reply(403,null);
+ if(url.protocol!=='https:'||![env.MCP_ORIGIN].flat().includes(url.origin)||h.has('origin')&&h.get('origin')!==url.origin)return reply(403,null);
  if(request.method!=='POST')return reply(405,null,{Allow:'POST'});
  if(!env.RATE_LIMITER)return reply(503,null);
  const key=h.get('CF-Connecting-IP')||'unidentified';
