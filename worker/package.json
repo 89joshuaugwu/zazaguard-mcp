@@ -10,5 +10,8 @@
     "wrangler": "4.171.0",
     "miniflare": "5.20261201.0-beta"
   },
+  "overrides": {
+    "ws": "8.23.4"
+  },
   "version": "0.1.0"
 }
