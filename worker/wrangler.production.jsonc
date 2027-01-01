@@ -4,13 +4,15 @@
   "name": "zazaguard-mcp",
   "main": "index.mjs",
   "compatibility_date": "2026-12-01",
+  // People have the workers.dev address saved, so keep it on beside the custom domain.
   "workers_dev": true,
+  "routes": [{"pattern": "guard-mcp.buildwithzaza.com", "custom_domain": true}],
   "preview_urls": false,
   "observability": {"enabled": false},
   "vars": {
     "PUBLIC_MCP": "on",
     "PUBLIC_SCAN": "on",
-    "MCP_ORIGIN": "https://zazaguard-mcp.joshuaugwu89.workers.dev"
+    "MCP_ORIGIN": ["https://zazaguard-mcp.joshuaugwu89.workers.dev", "https://guard-mcp.buildwithzaza.com"]
   },
   "ratelimits": [{"name":"RATE_LIMITER","namespace_id":"260501","simple":{"limit":60,"period":60}}]
 }
